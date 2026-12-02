@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+/* Class-based dark mode. */
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* Latin glyphs from Inter, Bangla glyphs fall through to Hind Siliguri. */
+  --font-sans: var(--font-inter), var(--font-hind-siliguri), "Noto Sans Bengali", system-ui, sans-serif;
+  --font-heading: var(--font-inter), var(--font-hind-siliguri), "Noto Sans Bengali", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+}
+
+:root {
+  --background: oklch(0.99 0.002 160);
+  --foreground: oklch(0.2 0.02 255);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.02 255);
+  --primary: oklch(0.48 0.12 160);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.96 0.015 160);
+  --secondary-foreground: oklch(0.28 0.06 160);
+  --muted: oklch(0.965 0.005 255);
+  --muted-foreground: oklch(0.47 0.02 255);
+  --accent: oklch(0.95 0.025 160);
+  --accent-foreground: oklch(0.3 0.06 160);
+  --destructive: oklch(0.52 0.21 27);
+  --border: oklch(0.92 0.006 255);
+  --ring: oklch(0.48 0.12 160);
+}
+
+.dark {
+  --background: oklch(0.16 0.01 255);
+  --foreground: oklch(0.96 0.005 255);
+  --card: oklch(0.2 0.012 255);
+  --card-foreground: oklch(0.96 0.005 255);
+  --primary: oklch(0.7 0.13 160);
+  --primary-foreground: oklch(0.16 0.01 255);
+  --secondary: oklch(0.25 0.02 160);
+  --secondary-foreground: oklch(0.92 0.02 160);
+  --muted: oklch(0.25 0.01 255);
+  --muted-foreground: oklch(0.7 0.02 255);
+  --accent: oklch(0.28 0.03 160);
+  --accent-foreground: oklch(0.94 0.02 160);
+  --destructive: oklch(0.65 0.2 27);
+  --border: oklch(0.3 0.01 255);
+  --ring: oklch(0.7 0.13 160);
+}
+
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    /* Bangla conjuncts render taller than Latin: relaxed line height. */
+    line-height: 1.6;
+  }
+  *:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Semantic typography */
+@utility text-h1 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+@utility text-h2 {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+@utility text-h3 {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
