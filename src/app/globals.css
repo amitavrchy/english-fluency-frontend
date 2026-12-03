@@ -1,97 +1,326 @@
 @import "tailwindcss";
 
-/* Class-based dark mode. */
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (@media (prefers-color-scheme: dark));
 
 @theme inline {
-  /* Latin glyphs from Inter, Bangla glyphs fall through to Hind Siliguri. */
-  --font-sans: var(--font-inter), var(--font-hind-siliguri), "Noto Sans Bengali", system-ui, sans-serif;
-  --font-heading: var(--font-inter), var(--font-hind-siliguri), "Noto Sans Bengali", system-ui, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: var(--font-anek), "Noto Sans Bengali", system-ui, sans-serif;
+  --font-phrase: var(--font-tiro), Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-ring: var(--ring);
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-mist: var(--mist);
+  --color-marigold: var(--marigold);
+  --color-marigold-wash: var(--marigold-wash);
+  --color-on-marigold: var(--on-marigold);
+  --color-leaf: var(--leaf);
+  --color-leaf-wash: var(--leaf-wash);
+  --color-redpen: var(--redpen);
+  --color-redpen-wash: var(--redpen-wash);
+
+  /* Legacy names kept so older utilities still resolve. */
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --color-card: var(--sheet);
+  --color-border: var(--mist);
+  --color-muted-foreground: var(--ink-soft);
+  --color-primary: var(--ink);
+  --color-primary-foreground: var(--paper);
+  --color-destructive: var(--redpen);
+  --color-ring: var(--marigold);
+
+  --radius-sheet: 1.25rem;
+  --radius-control: 0.75rem;
 }
 
+/*
+ * Palette: fountain-pen ink on cool paper, marigold for the mission,
+ * leaf for done, red pen only for corrections.
+ */
 :root {
-  --background: oklch(0.99 0.002 160);
-  --foreground: oklch(0.2 0.02 255);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.02 255);
-  --primary: oklch(0.48 0.12 160);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.96 0.015 160);
-  --secondary-foreground: oklch(0.28 0.06 160);
-  --muted: oklch(0.965 0.005 255);
-  --muted-foreground: oklch(0.47 0.02 255);
-  --accent: oklch(0.95 0.025 160);
-  --accent-foreground: oklch(0.3 0.06 160);
-  --destructive: oklch(0.52 0.21 27);
-  --border: oklch(0.92 0.006 255);
-  --ring: oklch(0.48 0.12 160);
+  --paper: #f6f7fb;
+  --sheet: #ffffff;
+  --ink: #1b2459;
+  --ink-soft: #5a6385;
+  --mist: #e3e7f3;
+  --marigold: #f0a202;
+  --marigold-wash: #fdf1d6;
+  --on-marigold: #1b2459;
+  --leaf: #1f7a52;
+  --leaf-wash: #e1f2e9;
+  --redpen: #c7303a;
+  --redpen-wash: #fbe5e6;
+  color-scheme: light;
 }
 
-.dark {
-  --background: oklch(0.16 0.01 255);
-  --foreground: oklch(0.96 0.005 255);
-  --card: oklch(0.2 0.012 255);
-  --card-foreground: oklch(0.96 0.005 255);
-  --primary: oklch(0.7 0.13 160);
-  --primary-foreground: oklch(0.16 0.01 255);
-  --secondary: oklch(0.25 0.02 160);
-  --secondary-foreground: oklch(0.92 0.02 160);
-  --muted: oklch(0.25 0.01 255);
-  --muted-foreground: oklch(0.7 0.02 255);
-  --accent: oklch(0.28 0.03 160);
-  --accent-foreground: oklch(0.94 0.02 160);
-  --destructive: oklch(0.65 0.2 27);
-  --border: oklch(0.3 0.01 255);
-  --ring: oklch(0.7 0.13 160);
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #11152b;
+    --sheet: #191e3a;
+    --ink: #e9ecf8;
+    --ink-soft: #a3aac8;
+    --mist: #2b3256;
+    --marigold: #f6b631;
+    --marigold-wash: #3a3220;
+    --on-marigold: #11152b;
+    --leaf: #5cc493;
+    --leaf-wash: #183a2d;
+    --redpen: #f0727a;
+    --redpen-wash: #43202a;
+    color-scheme: dark;
+  }
 }
 
 @layer base {
   body {
-    background: var(--background);
-    color: var(--foreground);
+    background: var(--paper);
+    color: var(--ink);
     font-family: var(--font-sans);
-    /* Bangla conjuncts render taller than Latin: relaxed line height. */
+    font-size: 1.0625rem;
+    /* Bangla conjuncts sit taller than Latin. */
     line-height: 1.6;
+    -webkit-tap-highlight-color: transparent;
   }
-  *:focus-visible {
-    outline: 2px solid var(--ring);
+  :focus-visible {
+    outline: 3px solid var(--marigold);
     outline-offset: 2px;
+    border-radius: 4px;
+  }
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
   }
 }
 
-/* Semantic typography */
+/* Type scale (ratio 1.25 from a 17px body). */
+@utility text-display {
+  font-size: clamp(2.25rem, 1.6rem + 3vw, 3.5rem);
+  font-weight: 750;
+  font-stretch: 80%;
+  font-variation-settings: "wdth" 80;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
 @utility text-h1 {
-  font-family: var(--font-heading);
-  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.25rem);
+  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.25rem);
   font-weight: 700;
-  line-height: 1.3;
+  font-stretch: 88%;
+  font-variation-settings: "wdth" 88;
+  line-height: 1.15;
 }
 @utility text-h2 {
-  font-family: var(--font-heading);
-  font-size: 1.5rem;
+  font-size: 1.375rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+@utility text-h3 {
+  font-size: 1.125rem;
   font-weight: 600;
   line-height: 1.35;
 }
-@utility text-h3 {
-  font-family: var(--font-heading);
-  font-size: 1.25rem;
+@utility text-phrase {
+  font-family: var(--font-phrase);
+  font-size: 1.3125rem;
+  line-height: 1.5;
+}
+
+/*
+ * The matra (মাত্রা): the headline stroke Bangla letters hang from.
+ * Headings hang from a thick ink rule that reaches back into the gutter.
+ */
+@utility matra {
+  position: relative;
+  padding-top: 0.55em;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -0.5rem;
+    width: calc(100% + 0.5rem);
+    max-width: 22rem;
+    height: 0.2em;
+    min-height: 4px;
+    background: currentColor;
+    border-radius: 2px;
+  }
+}
+
+/* Buttons: one primary (ink), one mission (marigold), one quiet. */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.875rem;
+  padding: 0.5rem 1.125rem;
+  border-radius: var(--radius-control);
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.2;
+  transition: transform 120ms ease, background-color 120ms ease;
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+@utility btn-ink {
+  background: var(--ink);
+  color: var(--paper);
+}
+@utility btn-marigold {
+  background: var(--marigold);
+  color: var(--on-marigold);
+}
+@utility btn-quiet {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--mist);
+  &:hover:not(:disabled) {
+    box-shadow: inset 0 0 0 1.5px var(--ink-soft);
+  }
+}
+
+@utility sheet {
+  background: var(--sheet);
+  border-radius: var(--radius-sheet);
+  box-shadow: inset 0 0 0 1px var(--mist);
+}
+
+/* The one orchestrated moment: the countdown drops onto its matra on load. */
+@keyframes hang {
+  from {
+    transform: translateY(-0.35em);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes ring {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--marigold) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--marigold) 0%, transparent);
+  }
+}
+@utility animate-hang {
+  animation: hang 700ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+}
+@utility animate-ring {
+  animation: ring 1.6s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/*
+ * Learning deck: the current card sits on a small stack of paper sheets.
+ * The stack thins out as the session runs down (data-depth 0–2).
+ */
+@utility deck {
+  position: relative;
+  isolation: isolate;
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: var(--radius-sheet);
+    background: var(--sheet);
+    box-shadow: inset 0 0 0 1px var(--mist);
+    transition: transform 300ms ease, opacity 300ms ease;
+  }
+  &::before {
+    transform: translateY(10px) scale(0.97) rotate(-1.2deg);
+  }
+  &::after {
+    transform: translateY(20px) scale(0.94) rotate(1deg);
+    opacity: 0.7;
+  }
+  &[data-depth="1"]::after,
+  &[data-depth="0"]::after,
+  &[data-depth="0"]::before {
+    opacity: 0;
+  }
+}
+
+@keyframes card-in {
+  from {
+    transform: translateY(14px) rotate(-0.6deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@utility animate-card-in {
+  animation: card-in 320ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  30% {
+    transform: translateX(-5px);
+  }
+  60% {
+    transform: translateX(4px);
+  }
+}
+@utility animate-nudge {
+  animation: nudge 280ms ease-in-out;
+}
+
+/* A target word inside a Bangla story: marigold underline that thickens on hover. */
+@utility story-word {
+  font-family: var(--font-phrase);
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration-line: underline;
+  text-decoration-color: var(--marigold);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+  border-radius: 4px;
+  padding: 0 2px;
+  transition: background-color 150ms ease;
+  &:hover {
+    background: var(--marigold-wash);
+  }
+  &[data-seen="true"] {
+    text-decoration-style: solid;
+    text-decoration-color: var(--leaf);
+  }
+}
+
+@utility kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding: 0 0.3rem;
+  border-radius: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px currentColor;
+  opacity: 0.55;
 }

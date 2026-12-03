@@ -2,10 +2,11 @@
 
 export default function GlobalError({ reset }: { error: Error; reset: () => void }) {
   return (
-    <div className="py-16 text-center">
-      <h1 className="text-h1">Something went wrong</h1>
-      <button type="button" onClick={reset} className="mt-4 rounded-md bg-primary px-4 py-2 text-primary-foreground">
-        Try again
+    <div className="py-10">
+      <h1 className="matra text-h1">This page stopped loading.</h1>
+      <p className="mt-2 text-ink-soft">Your progress is safe on this phone. Reload this page to carry on.</p>
+      <button type="button" onClick={reset} className="btn btn-ink mt-6">
+        Reload this page
       </button>
     </div>
   );

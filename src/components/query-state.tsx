@@ -1,26 +1,35 @@
+import type { ReactNode } from "react";
 import { ApiError } from "@/lib/api/client";
 
 export function LoadingBlock({ label = "Loading…" }: { label?: string }) {
   return (
-    <p role="status" className="rounded-lg border border-dashed border-border p-6 text-center text-muted-foreground">
-      {label}
-    </p>
+    <div role="status" className="space-y-3" aria-label={label}>
+      {[0, 1, 2].map((row) => (
+        <div key={row} className="h-20 animate-pulse rounded-sheet bg-mist/50" />
+      ))}
+    </div>
   );
 }
 
 export function ErrorBlock({ error }: { error: unknown }) {
-  const message = error instanceof ApiError ? error.message : "Something went wrong.";
+  const message =
+    error instanceof ApiError && error.code === "NETWORK"
+      ? "Can't reach the server. Check your connection, then reload the page."
+      : error instanceof ApiError
+        ? error.message
+        : "This section didn't load. Reload the page to try again.";
   return (
-    <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-destructive">
+    <p role="alert" className="rounded-sheet bg-redpen-wash px-5 py-4 text-redpen">
       {message}
     </p>
   );
 }
 
-export function EmptyBlock({ children }: { children: React.ReactNode }) {
+export function EmptyBlock({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <p className="rounded-lg border border-dashed border-border p-6 text-center text-muted-foreground">
-      {children}
-    </p>
+    <div className="rounded-sheet border-2 border-dashed border-mist px-6 py-8 text-ink-soft">
+      <p>{children}</p>
+      {action ? <div className="mt-4">{action}</div> : null}
+    </div>
   );
 }

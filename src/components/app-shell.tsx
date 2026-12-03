@@ -1,47 +1,145 @@
 "use client";
 
+import { BookOpen, BookOpenText, CalendarCheck, Ellipsis, MessageSquareQuote, PhoneCall } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { navItems, siteConfig } from "@/config/site";
+import { PHONE_TABS, primaryNav, secondaryNav, siteConfig } from "@/config/site";
+import { currentStreak, dayKey, toBanglaDigits } from "@/lib/learner/logic";
+import { useLearner } from "@/lib/learner/store";
 import { cn } from "@/lib/utils";
+
+const icons: Record<string, typeof BookOpen> = {
+  "/": CalendarCheck,
+  "/say": MessageSquareQuote,
+  "/rehearse": PhoneCall,
+  "/vocabulary": BookOpen,
+  "/stories": BookOpenText,
+};
+
+const isActive = (pathname: string, href: string) =>
+  href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+
+function Wordmark() {
+  return (
+    <Link href="/" className="group inline-flex items-baseline gap-2 leading-none" aria-label={`${siteConfig.name} home`}>
+      <span className="matra text-[1.6rem] font-bold" style={{ fontVariationSettings: '"wdth" 80' }}>
+        {siteConfig.bnName}
+      </span>
+      <span className="text-sm font-semibold text-ink-soft">{siteConfig.name}</span>
+    </Link>
+  );
+}
+
+function Streak() {
+  const { activity } = useLearner();
+  const streak = currentStreak(activity, dayKey());
+  return (
+    <Link
+      href="/progress"
+      className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold hover:bg-mist/60"
+      aria-label={`${streak} day streak. Open progress.`}
+    >
+      <span aria-hidden className={cn("size-2.5 rounded-full", streak > 0 ? "bg-marigold" : "bg-mist")} />
+      {toBanglaDigits(streak)} দিন
+    </Link>
+  );
+}
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const inCall = /^\/rehearse\/.+/.test(pathname) || pathname === "/jam" || pathname === "/review";
+
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-10 border-b border-border bg-card/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4">
-          <Link href="/" className="text-h3 text-primary">
-            {siteConfig.name}
-          </Link>
-          <nav aria-label="Main" className="flex gap-1 text-sm">
-            {navItems.map((item) => {
-              const active = pathname.startsWith(item.href);
+    <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_1fr]">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 btn btn-ink">
+        Skip to content
+      </a>
+
+      {/* Desktop rail */}
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-r border-mist px-6 py-7 lg:flex">
+        <Wordmark />
+        <nav aria-label="Main" className="flex flex-col gap-1">
+          {primaryNav.map((item) => {
+            const Icon = icons[item.href];
+            const active = isActive(pathname, item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex items-center gap-3 rounded-control px-3 py-2.5 font-semibold",
+                  active ? "bg-ink text-paper" : "hover:bg-mist/60",
+                )}
+              >
+                <Icon className="size-[1.15rem]" aria-hidden />
+                <span>{item.label}</span>
+                <span className={cn("ml-auto text-sm font-normal", active ? "opacity-75" : "text-ink-soft")}>{item.bn}</span>
+              </Link>
+            );
+          })}
+        </nav>
+        <nav aria-label="More" className="flex flex-col gap-0.5 border-t border-mist pt-5 text-[0.95rem]">
+          {secondaryNav.map((item) => {
+            const active = isActive(pathname, item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn("rounded-md px-3 py-1.5", active ? "font-semibold text-ink" : "text-ink-soft hover:text-ink")}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="mt-auto">
+          <Streak />
+        </div>
+      </aside>
+
+      <div className="flex min-h-dvh flex-col">
+        {/* Phone top bar */}
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-mist bg-paper/90 px-4 backdrop-blur lg:hidden">
+          <Wordmark />
+          <Streak />
+        </header>
+
+        <main id="main" className={cn("mx-auto w-full max-w-3xl flex-1 px-4 pt-7 sm:px-6 lg:px-10 lg:pt-12", inCall ? "pb-10" : "pb-28 lg:pb-16")}>
+          {children}
+        </main>
+
+        {/* Phone bottom bar */}
+        {!inCall ? (
+          <nav
+            aria-label="Main"
+            className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-mist bg-sheet pb-[env(safe-area-inset-bottom)] lg:hidden"
+          >
+            {[...primaryNav.slice(0, PHONE_TABS), { href: "/more", label: "More", bn: "আরও" }].map((item) => {
+              const Icon = icons[item.href] ?? Ellipsis;
+              const active = isActive(pathname, item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "rounded-md px-3 py-2 font-medium transition-colors",
-                    active
-                      ? "bg-accent text-accent-foreground"
-                      : "text-muted-foreground hover:bg-muted",
+                    "flex flex-col items-center gap-0.5 pb-2 pt-2.5 text-[0.72rem] font-semibold",
+                    active ? "text-ink" : "text-ink-soft",
                   )}
                 >
+                  <span className={cn("grid h-7 w-12 place-items-center rounded-full", active && "bg-marigold text-on-marigold")}>
+                    <Icon className="size-[1.15rem]" aria-hidden />
+                  </span>
                   {item.label}
-                  <span className="ml-1 hidden text-xs opacity-70 sm:inline">{item.bn}</span>
                 </Link>
               );
             })}
           </nav>
-        </div>
-      </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
-      <footer className="border-t border-border py-4 text-center text-xs text-muted-foreground">
-        {siteConfig.tagline} · No AI: curated content and rule-based practice.
-      </footer>
+        ) : null}
+      </div>
     </div>
   );
 }
