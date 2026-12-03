@@ -1,17 +1,18 @@
-# English Fluency — Frontend
+# Bolo (English Fluency) — Frontend
 
 Web app for an English learning tool built for **native Bangla speakers**. It focuses on the two things
 that hold most learners back, the **vocabulary gap** and **speaking fluency**, with grammar and progress
 tracking around them. Backend: [english-fluency-backend](https://github.com/amitavrchy/english-fluency-backend).
 
-> **No AI.** The product has no LLM or AI-service calls. All content (words, Bangla meanings, audio,
-> drills, grammar) is curated/imported by the backend; practice logic is rule-based (spaced repetition,
-> streaks, answer checking).
+> **AI only in the paid coach.** Everything free is AI-free: content (words, Bangla meanings, stories,
+> drills, grammar) is curated, and practice logic is rule-based (spaced repetition, streaks, answer checking).
+> The one paid feature, the **AI Interview Coach**, reviews practice-call answers through the separate
+> [english-fluency-ai](https://github.com/amitavrchy/english-fluency-ai) service (`NEXT_PUBLIC_AI_URL`).
 
 ## Stack
 
 Next.js 16 (App Router, Turbopack) · React 19 · TypeScript · Tailwind CSS 4 · TanStack Query · Zod · Vitest.
-Same stack as `education-frontend`. Fonts: Inter + Hind Siliguri (Bangla).
+Same stack as `education-frontend`. Fonts: Anek Bangla + Tiro Bangla.
 
 ## Quick start
 
@@ -25,15 +26,55 @@ Start the backend first (see its README) so the pages have data.
 
 ## Pages
 
+The app is organised around a **mission**: a real event the learner names (job interview, visa
+interview, client call, IELTS speaking, new office job, going abroad) and its date. Today's plan is
+spread over the days left.
+
 | Route | Purpose |
 | --- | --- |
-| `/` | Overview |
-| `/vocabulary` | Word list with CEFR filter + search, Bangla meaning, IPA |
-| `/speaking` | Timed speaking prompts (prep + speak timer) and shadowing sentences with audio |
+| `/` | Today: countdown to the mission and today's steps, daily goal, due reviews |
+| `/missions` | Pick a mission and its date |
+| `/say` | Say it (বলতে চাই): search in Bangla, Banglish or English, get casual/polite/formal English |
+| `/rehearse`, `/rehearse/[id]` | Practice call: scripted partner speaks, learner answers against a timer, recorded on-device |
+| `/jam` | Jam mode: hands-free listen-and-repeat for commutes |
+| `/fixes` | Red pen: common Banglish mistakes corrected, reason in Bangla, test mode |
+| `/vocabulary` | Words hub: today's session, mission word set, tools, full word list |
+| `/review` | Learning session: meet (sound before spelling) → choice → gap-fill → typed / say-aloud recall, look-alike comparison, "use it today" |
+| `/stories`, `/stories/[id]` | গল্পে শব্দ: Bangla stories with English target words; tap for sound, meaning, memory hook; quiz at the end |
+| `/vocabulary/placement` | Yes/no vocabulary-size test with made-up words to correct for guessing |
+| `/vocabulary/heard` | Save a word heard in real life (also the PWA share target) |
+| `/vocabulary/sounds` | Minimal pairs for sounds Bangla lacks (v/w, s/sh, p/f, t/th, z/j) |
+| `/speaking` | Shadowing with record-and-compare; timed prompts |
 | `/grammar` | Grammar topics by level |
-| `/progress` | Daily goal / streak cards (connected once auth lands) |
+| `/progress` | Streak, minutes, 12-week calendar, daily goal |
+| `/pricing` | Free / Pro / Interview sprint (prices in `src/config/plans.ts`, payment not wired) |
 
-API access lives in `src/lib/api` (typed client that unwraps the backend's `{ success, data, meta }` envelope).
+### How word learning works (all rule-based, `src/lib/vocab/`, `src/lib/learner/logic.ts`)
+
+- **Deadline-aware spacing**: mission words get review gaps of ~40% of the days left, with the last review the day before the event; normal SM-2 spacing afterwards.
+- **Mission word sets**: each mission lists the words its conversations need; new words per day are spread so all are met two days before the date.
+- **Chunks, not single words**: every word carries collocations ("meet a deadline") and a real example used for gap-fill.
+- **Recognition → production**: card mode moves from choice to gap-fill to typed or spoken recall as a word gets stronger; typed answers get letter-by-letter feedback.
+- **Look-alikes apart**: confusable words (borrow/lend, remind/remember) are never introduced together; they are compared once both are known.
+- **Pronunciation first**: new words show sound, Bangla respelling and stress before spelling; sound traps are flagged.
+- **Bangla memory hooks**, **"use it today"** own-sentence prompts, and **placement** by vocabulary size.
+
+### Content and learner state
+
+- Content goes through `src/lib/api/endpoints.ts`. With `NEXT_PUBLIC_DEMO_CONTENT=true` (the default) it
+  comes from the bundled set in `src/lib/api/demo/`; set it to `false` to use the backend. Missions,
+  phrases, rehearsals and fixes need new backend endpoints under `/life/*` (shapes in `src/lib/api/types.ts`).
+- Learner state (mission, steps, streak, saved words) lives in `localStorage` (`src/lib/learner/store.ts`)
+  until auth lands; its shape mirrors the backend models so it can be uploaded on first sign-in.
+- Audio: curated `audioUrl` when present, otherwise the browser's built-in speech voice (local, no service).
+  Recordings stay on the device as blob URLs.
+
+## Design
+
+Ink indigo on cool paper, marigold for the mission, leaf for done, red pen only for corrections.
+Anek Bangla (one family for both scripts; width axis for the countdown numerals) and Tiro Bangla for
+phrases being learned. Headings hang from a **matra** rule (`matra` utility in `globals.css`), the stroke
+Bangla letters hang from. Tokens and utilities live in `src/app/globals.css`.
 
 ## Scripts
 

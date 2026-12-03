@@ -1,60 +1,179 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/query-state";
+import { AudioLines, BookOpenText, Ear, Gauge } from "lucide-react";
+import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
-import { LevelFilter } from "@/features/level-filter";
-import { listWords } from "@/lib/api/endpoints";
-import type { CefrLevel } from "@/lib/api/types";
+import { LoadingBlock } from "@/components/query-state";
+import { listAllWords, listMissions } from "@/lib/api/endpoints";
+import { addDays, dayKey, isDue, reviewsBeforeDeadline, toBanglaDigits } from "@/lib/learner/logic";
+import { learner, useHydrated, useLearner } from "@/lib/learner/store";
+import { newWordLimit } from "@/lib/vocab/session";
+import { BrowseWords } from "./browse-words";
+
+const formatDay = (key: string) =>
+  new Date(`${key}T00:00:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
 export default function VocabularyPage() {
-  const [level, setLevel] = useState<CefrLevel | undefined>();
-  const [q, setQ] = useState("");
-  const { data, error, isPending } = useQuery({
-    queryKey: ["words", level, q],
-    queryFn: () => listWords({ level, q: q.trim() || undefined }),
-  });
-
+  const hydrated = useHydrated();
+  if (!hydrated) return <LoadingBlock />;
   return (
     <div>
       <PageHeader
-        title="Vocabulary"
-        bn="শব্দভান্ডার"
-        description="Most useful words first. Bangla meaning, pronunciation and examples for each."
+        title="Words"
+        bn="শব্দ"
+        description="A few minutes a day: meet new words by sound, then recall them in real sentences until they stick."
       />
-      <input
-        type="search"
-        value={q}
-        onChange={(event) => setQ(event.target.value)}
-        placeholder="Search a word…"
-        aria-label="Search words"
-        className="mb-4 w-full rounded-md border border-border bg-card px-3 py-2"
-      />
-      <LevelFilter value={level} onChange={setLevel} />
-      {isPending ? <LoadingBlock /> : null}
-      {error ? <ErrorBlock error={error} /> : null}
-      {data && data.items.length === 0 ? <EmptyBlock>No words yet. Content is imported by the backend.</EmptyBlock> : null}
-      <ul className="grid gap-3 sm:grid-cols-2">
-        {data?.items.map((word) => (
-          <li key={word.id} className="rounded-xl border border-border bg-card p-4">
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 className="text-h3">{word.lemma}</h2>
-              <span className="rounded bg-secondary px-2 text-xs text-secondary-foreground">{word.level}</span>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              {word.partOfSpeech.toLowerCase()} {word.ipa ? `· ${word.ipa}` : ""}{" "}
-              {word.banglaPronunciation ? `· ${word.banglaPronunciation}` : ""}
-            </p>
-            {word.meanings[0] ? (
-              <p className="mt-2">
-                {word.meanings[0].bnMeaning}
-                <span className="block text-sm text-muted-foreground">{word.meanings[0].enDefinition}</span>
-              </p>
-            ) : null}
+      <TodayPanel />
+      <MissionWords />
+      <Tools />
+      <BrowseWords />
+    </div>
+  );
+}
+
+function TodayPanel() {
+  const state = useLearner();
+  const today = dayKey();
+  const saved = Object.values(state.saved);
+  const due = saved.filter((word) => isDue(word, today) && (word.reps > 0 || word.lapses)).length;
+  const fresh = saved.filter((word) => word.reps === 0 && !word.lapses).length;
+  const newToday = Math.min(fresh, newWordLimit(saved, today));
+  const total = due + newToday;
+
+  return (
+    <section aria-labelledby="today-words" className="mb-10 overflow-hidden rounded-sheet bg-ink text-paper dark:bg-sheet dark:text-ink dark:shadow-[inset_0_0_0_1px_var(--mist)]">
+      <div className="flex flex-wrap items-end justify-between gap-6 p-6 sm:p-8">
+        <div>
+          <h2 id="today-words" className="text-h3 opacity-80">Today’s session</h2>
+          <p className="mt-2 flex items-baseline gap-3">
+            <span className="text-[clamp(3.5rem,2.5rem+5vw,5.5rem)] font-extrabold leading-none" style={{ fontVariationSettings: '"wdth" 75' }}>
+              {toBanglaDigits(total)}
+            </span>
+            <span className="text-lg">
+              {total === 0 ? "nothing due" : total === 1 ? "word" : "words"}
+            </span>
+          </p>
+          <p className="mt-2 opacity-80">
+            {total === 0
+              ? saved.length === 0
+                ? "Add your mission’s words or read a story to begin."
+                : "You’re caught up. Come back tomorrow."
+              : `${newToday} new, ${due} to review. About ${Math.max(2, Math.round(newToday * 1.2 + due * 0.4))} minutes.`}
+          </p>
+        </div>
+        {total > 0 ? (
+          <Link href="/review" className="btn btn-marigold min-h-14 px-8 text-lg">
+            Start
+          </Link>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+function MissionWords() {
+  const state = useLearner();
+  const missions = useQuery({ queryKey: ["missions"], queryFn: listMissions });
+  const words = useQuery({ queryKey: ["all-words"], queryFn: listAllWords });
+  const mission = missions.data?.find((item) => item.id === state.mission?.id);
+  if (!mission || !state.mission || !words.data) return null;
+
+  const today = dayKey();
+  const date = state.mission.date;
+  if (date <= today) return null;
+  const entries = mission.wordIds
+    .map((id) => words.data.find((word) => word.id === id))
+    .filter((word): word is NonNullable<typeof word> => !!word);
+  const added = entries.filter((word) => state.saved[word.id]).length;
+  const reviews = reviewsBeforeDeadline(today, date);
+
+  return (
+    <section aria-labelledby="mission-words" className="mb-10">
+      <h2 id="mission-words" className="text-h2">Words for your {mission.title.toLowerCase()}</h2>
+      <p className="mt-1 max-w-[60ch] text-ink-soft">
+        {entries.length} words that come up in this kind of conversation. Reviews are fitted into the days you have:
+        each word gets about {reviews} reviews, and the last one lands on {formatDay(addDays(date, -1))}.
+      </p>
+      <ul className="mt-4 flex flex-wrap gap-2">
+        {entries.map((word) => (
+          <li
+            key={word.id}
+            lang="en"
+            className={
+              state.saved[word.id]
+                ? "rounded-full bg-leaf-wash px-3 py-1 font-phrase text-leaf"
+                : "rounded-full px-3 py-1 font-phrase shadow-[inset_0_0_0_1.5px_var(--mist)]"
+            }
+          >
+            {word.lemma}
           </li>
         ))}
       </ul>
-    </div>
+      {added < entries.length ? (
+        <button
+          type="button"
+          onClick={() =>
+            learner.saveMany(
+              entries.map((word) => ({ id: word.id, lemma: word.lemma, bn: word.meanings[0]?.bnMeaning ?? "" })),
+              "mission",
+              date,
+            )
+          }
+          className="btn btn-ink mt-4"
+        >
+          {added === 0 ? `Add all ${entries.length} words` : `Add the other ${entries.length - added}`}
+        </button>
+      ) : (
+        <p className="mt-4 font-semibold text-leaf">All {entries.length} words are in your plan.</p>
+      )}
+    </section>
+  );
+}
+
+function Tools() {
+  const state = useLearner();
+  const finishedStories = Object.values(state.stories).filter((story) => story.finished).length;
+  return (
+    <section aria-labelledby="ways" className="mb-12">
+      <h2 id="ways" className="sr-only">More ways to learn words</h2>
+      <Link
+        href="/stories"
+        className="group mb-3 grid gap-1 rounded-sheet bg-marigold-wash p-6 transition-colors hover:bg-marigold/25 sm:grid-cols-[auto_1fr_auto] sm:items-center sm:gap-5"
+      >
+        <BookOpenText className="size-8" aria-hidden />
+        <span>
+          <span className="block text-h2">গল্পে শব্দ</span>
+          <span className="block text-ink-soft">
+            Short Bangla stories about everyday life, with the English words woven in. Tap a word to learn it as you read.
+          </span>
+        </span>
+        <span className="font-semibold">{finishedStories > 0 ? `${finishedStories} read` : "Read a story"}</span>
+      </Link>
+      <ul className="divide-y divide-mist border-y border-mist">
+        {[
+          {
+            href: "/vocabulary/placement",
+            icon: Gauge,
+            title: "How many words do you know?",
+            text: state.placement
+              ? `Last estimate: about ${state.placement.estimate.toLocaleString("en")} words (${state.placement.level}).`
+              : "A 3-minute check that estimates your vocabulary size, so you skip what you already know.",
+          },
+          { href: "/vocabulary/heard", icon: Ear, title: "I heard a word", text: "Heard something new in a meeting or a show? Save it in two taps." },
+          { href: "/vocabulary/sounds", icon: AudioLines, title: "Sound pairs", text: "v or w, s or sh, t or th: train your ear for the sounds Bangla doesn’t have." },
+        ].map((tool) => (
+          <li key={tool.href}>
+            <Link href={tool.href} className="-mx-3 flex items-start gap-4 rounded-control px-3 py-4 hover:bg-mist/40">
+              <tool.icon className="mt-1 size-5 shrink-0 text-ink-soft" aria-hidden />
+              <span>
+                <span className="block text-h3">{tool.title}</span>
+                <span className="block text-ink-soft">{tool.text}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

@@ -1,0 +1,68 @@
+import type { BanglishFix } from "../types";
+
+type Row = [id: string, wrong: string, right: string, bnWhy: string, category: BanglishFix["category"]];
+
+const rows: Row[] = [
+  // Introductions and interviews
+  ["f-iam-from", "I am belonging to Sylhet.", "I'm from Sylhet.", "“Belong to” মানে কারও মালিকানায় থাকা। কোথা থেকে এসেছেন বোঝাতে “from”।", "introductions"],
+  ["f-native", "My native is Barishal.", "My hometown is Barishal.", "“Native” একা নামপদ হিসেবে শহর বোঝায় না। “hometown” বলুন।", "introductions"],
+  ["f-completed-graduation", "I completed my graduation from NSU.", "I graduated from NSU.", "“Graduation” অনুষ্ঠান বা ঘটনা; পাস করা বোঝাতে “I graduated from”।", "introductions"],
+  ["f-doing-job", "I am doing job in a bank.", "I work at a bank.", "“Doing job” বাংলার “চাকরি করি” থেকে আসা। “I work at/for…” বলুন।", "introductions"],
+  ["f-fresher", "I am fresher.", "I've just graduated.", "“Fresher” মূলত বিশ্ববিদ্যালয়ের প্রথম বর্ষের ছাত্র। নতুন চাকরিপ্রার্থী হলে “recent graduate”।", "introductions"],
+  ["f-experienced-of", "I have experience of two years.", "I have two years of experience.", "সংখ্যা আগে আসে: “two years of experience”।", "introductions"],
+  ["f-hobbies-are", "My hobbies are gardening, etc.", "I enjoy gardening and cooking.", "কথায় “etc.” বলবেন না; দুটো শখ নাম ধরে বলুন।", "introductions"],
+  ["f-strength-is-hardworking", "My strength is hardworking.", "My strength is that I'm hardworking.", "“Hardworking” বিশেষণ; “My strength is hard work” বা “I'm hardworking”।", "introductions"],
+  ["f-last-month-joined", "I have joined last month.", "I joined last month.", "নির্দিষ্ট অতীত সময় (last month, yesterday) থাকলে “have” বসে না।", "grammar"],
+  // Office
+  ["f-out-of-station", "He is out of station.", "He's away on a business trip.", "“Out of station” পুরনো উপমহাদেশীয় ইংরেজি। “away”, “travelling” বলুন।", "office"],
+  ["f-updation", "Please send the updation.", "Please send the update.", "“Updation” ইংরেজি শব্দ নয়।", "office"],
+  ["f-intimate", "Please intimate me by email.", "Please let me know by email.", "“Intimate” আধুনিক ইংরেজিতে মূলত ঘনিষ্ঠ সম্পর্ক বোঝায়। “let me know” বা “inform”।", "office"],
+  ["f-pass-out-meeting", "I will pass the information to all.", "I'll pass the information on to everyone.", "“to all” অস্বাভাবিক শোনায়; “to everyone” বা “to the team”।", "office"],
+  ["f-co-brother", "He is my co-brother.", "He's my brother-in-law.", "“Co-brother” ইংরেজিতে নেই। ভায়রা ভাইকেও সাধারণত “brother-in-law” বলা হয়।", "daily"],
+  ["f-timepass", "I was just doing timepass.", "I was just killing time.", "“Timepass” ইংরেজি নয়। “killing time” বা “passing the time”।", "daily"],
+  ["f-good-self", "Please give me your good self's details.", "Please send me your details.", "“Your good self” অতিরিক্ত পুরনো ভদ্রতা। সরাসরি “your details”।", "office"],
+  ["f-please-find", "Please find the attachment.", "I've attached the file.", "পুরনো ইমেইল-ভাষা; সরাসরি বলুন কী সংযুক্ত করেছেন।", "office"],
+  ["f-on-leave-today", "Today I am on leave tomorrow.", "I'm on leave tomorrow.", "একই বাক্যে দুটি সময় (today, tomorrow) গুলিয়ে ফেলবেন না।", "grammar"],
+  ["f-sir-name", "Hello sir, this is Karim sir.", "Hello, this is Karim.", "নিজের নামের সাথে “sir” বলবেন না; বিদেশি ক্লায়েন্টকে নাম ধরে ডাকাই স্বাভাবিক।", "office"],
+  ["f-same-ask", "I will do the same.", "I'll do that.", "“The same” দিয়ে আগের কাজ বোঝানো পুরনো অফিসি ভাষা। “that” বা “it” বলুন।", "office"],
+  ["f-loose-motion", "I have loose motion.", "I have diarrhoea.", "“Loose motion” উপমহাদেশের বাইরে বোঝে না। “diarrhoea” বা “an upset stomach”।", "daily"],
+  ["f-ill-today", "I am not well since morning.", "I haven't been well since this morning.", "“since” থাকলে present perfect: “have been”।", "grammar"],
+  ["f-urgent-basis", "Do it on urgent basis.", "Please do it urgently.", "“On urgent basis” ভারী শোনায়। “urgently” বা “as soon as possible”।", "office"],
+  ["f-target-achieve", "We have achieved the target before time.", "We met the target ahead of schedule.", "“before time” এর বদলে “ahead of schedule” বা “early”।", "office"],
+  ["f-informations", "I need some informations.", "I need some information.", "“Information” গোনা যায় না, তাই s হয় না।", "grammar"],
+  ["f-furnitures", "We bought new furnitures.", "We bought new furniture.", "“Furniture” গোনা যায় না: “a piece of furniture”।", "grammar"],
+  ["f-equipments", "All the equipments are ready.", "All the equipment is ready.", "“Equipment” গোনা যায় না।", "grammar"],
+  ["f-advices", "He gave me many advices.", "He gave me a lot of advice.", "“Advice” গোনা যায় না: “a piece of advice”।", "grammar"],
+  ["f-staffs", "Our staffs are very friendly.", "Our staff are very friendly.", "“Staff” নিজেই দলগত নামপদ; s লাগে না।", "grammar"],
+  // Grammar
+  ["f-didnt-went", "I didn't went there.", "I didn't go there.", "“did/didn't” এর পরে ক্রিয়ার মূল রূপ: go।", "grammar"],
+  ["f-he-dont", "He don't like tea.", "He doesn't like tea.", "he/she/it এর সাথে “doesn't”।", "grammar"],
+  ["f-more-better", "This is more better.", "This is better.", "“Better” নিজেই তুলনা; “more” লাগে না।", "grammar"],
+  ["f-return-back", "I will return back on Friday.", "I'll be back on Friday.", "“Return” মানেই ফিরে আসা; “back” বাড়তি।", "grammar"],
+  ["f-repeat-again", "Can you repeat again?", "Could you repeat that?", "“Repeat” মানেই আবার বলা।", "grammar"],
+  ["f-since-two-years", "I am living here since two years.", "I've been living here for two years.", "সময়ের দৈর্ঘ্যে “for”, শুরুর সময়ে “since”; সাথে present perfect।", "grammar"],
+  ["f-married-with", "She is married with a doctor.", "She's married to a doctor.", "“married to” ঠিক, “married with” নয়।", "grammar"],
+  ["f-angry-on", "Don't be angry on me.", "Don't be angry with me.", "মানুষের ওপর রাগ: “angry with”।", "grammar"],
+  ["f-wait-for-you-reply", "I am waiting for your reply eagerly.", "I look forward to your reply.", "ইমেইলের শেষে স্বাভাবিক রূপ “I look forward to hearing from you”।", "office"],
+  ["f-explain-me", "Can you explain me this?", "Can you explain this to me?", "“explain something to someone”; “explain me” ভুল।", "grammar"],
+  ["f-suggest-me", "Please suggest me a book.", "Please recommend a book.", "“suggest me” ভুল; “recommend a book (to me)” বা “suggest a book”।", "grammar"],
+  ["f-one-of-my-friend", "One of my friend is a pilot.", "One of my friends is a pilot.", "“One of” এর পরে বহুবচন: friends।", "grammar"],
+  ["f-each-students", "Each students got a book.", "Each student got a book.", "“Each” এর পরে একবচন।", "grammar"],
+  ["f-what-you-want", "What you want?", "What do you want?", "প্রশ্নে do/does লাগে।", "grammar"],
+  ["f-i-am-understanding", "I am understanding the problem.", "I understand the problem.", "understand, know, like, want সাধারণত -ing নেয় না।", "grammar"],
+  // Daily life
+  ["f-close-tap", "Close the tap, water is going.", "Turn off the tap; the water's running.", "কল বন্ধ: “turn off the tap”; পানি পড়ছে: “running”।", "daily"],
+  ["f-take-bath", "I'm going to take bath.", "I'm going to have a shower.", "“take a bath” বা “have a shower”; “a” বাদ যায় না।", "daily"],
+  ["f-eat-medicine", "Did you eat your medicine?", "Did you take your medicine?", "ওষুধ “take” করা হয়, “eat” নয়।", "daily"],
+  ["f-drink-cigarette", "He drinks cigarettes.", "He smokes.", "বাংলার “সিগারেট খাওয়া” ইংরেজিতে “smoke”।", "daily"],
+  ["f-on-the-fan", "Please on the fan.", "Please turn on the fan.", "“on” ক্রিয়া নয়: “turn on / switch on”।", "daily"],
+  ["f-tiffin", "Let's have tiffin.", "Let's have a snack.", "“Tiffin” পুরনো ভারতীয় ইংরেজি; বিদেশে “snack” বা “lunch”।", "daily"],
+  ["f-hotel-eat", "Let's eat at a hotel.", "Let's eat at a restaurant.", "বাংলায় খাবারের দোকানকে “হোটেল” বলি; ইংরেজিতে হোটেল মানে থাকার জায়গা।", "daily"],
+  ["f-very-much-thanks", "Very much thanks.", "Thanks very much.", "শব্দের ক্রম: “Thanks very much” বা “Thank you very much”।", "daily"],
+  ["f-mobile-number-give", "Give your mobile number.", "Could I have your number?", "আদেশের মতো শোনায়; ভদ্রভাবে চেয়ে নিন।", "daily"],
+  ["f-shopping-mall", "I went to marketing.", "I went shopping.", "“Marketing” একটা পেশা; বাজারে যাওয়া মানে “go shopping”।", "daily"],
+  ["f-time-less", "I have less time.", "I don't have much time.", "“I have less time” তুলনা বোঝায়; সময় কম হলে “I don't have much time”।", "daily"],
+  ["f-on-the-way", "I am coming in the way.", "I'm on my way.", "পথে আছি: “on my way”।", "daily"],
+];
+
+export const moreFixes: BanglishFix[] = rows.map(([id, wrong, right, bnWhy, category]) => ({ id, wrong, right, bnWhy, category }));

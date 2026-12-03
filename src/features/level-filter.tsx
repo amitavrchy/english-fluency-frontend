@@ -13,7 +13,7 @@ export function LevelFilter({
 }) {
   const options: (CefrLevel | undefined)[] = [undefined, ...CEFR_LEVELS];
   return (
-    <div role="group" aria-label="CEFR level" className="mb-4 flex flex-wrap gap-2">
+    <div role="group" aria-label="Level" className="mb-6 flex flex-wrap gap-1.5">
       {options.map((level) => (
         <button
           key={level ?? "all"}
@@ -21,13 +21,11 @@ export function LevelFilter({
           aria-pressed={value === level}
           onClick={() => onChange(level)}
           className={cn(
-            "rounded-full border px-3 py-1 text-sm",
-            value === level
-              ? "border-primary bg-primary text-primary-foreground"
-              : "border-border bg-card hover:bg-muted",
+            "min-h-9 rounded-full px-3.5 text-sm font-semibold",
+            value === level ? "bg-ink text-paper" : "text-ink-soft shadow-[inset_0_0_0_1.5px_var(--mist)] hover:text-ink",
           )}
         >
-          {level ?? "All"}
+          {level ?? "All levels"}
         </button>
       ))}
     </div>

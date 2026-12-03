@@ -1,18 +1,24 @@
-import { Hind_Siliguri, Inter } from "next/font/google";
+import { Anek_Bangla, Tiro_Bangla } from "next/font/google";
 
-/** Latin UI font. */
-export const fontLatin = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-/** Bangla font. Covers Bengali glyphs; Latin falls back to Inter first. */
-export const fontBangla = Hind_Siliguri({
+/**
+ * UI face for both scripts. Anek is one superfamily drawn for Bangla and Latin together,
+ * so both languages share weight and rhythm. Its width axis is used for the big condensed numerals.
+ */
+export const fontUi = Anek_Bangla({
   subsets: ["bengali", "latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-hind-siliguri",
+  weight: "variable",
+  axes: ["wdth"],
+  variable: "--font-anek",
   display: "swap",
 });
 
-export const fontVariables = `${fontLatin.variable} ${fontBangla.variable}`;
+/** The "phrase you are learning" voice: a calm serif with matching Bangla. */
+export const fontPhrase = Tiro_Bangla({
+  subsets: ["bengali", "latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-tiro",
+  display: "swap",
+});
+
+export const fontVariables = `${fontUi.variable} ${fontPhrase.variable}`;

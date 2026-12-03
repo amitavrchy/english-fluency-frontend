@@ -1,0 +1,96 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { Bookmark, BookmarkCheck, Search } from "lucide-react";
+import { useDeferredValue, useState } from "react";
+import { ListenButton } from "@/components/listen-button";
+import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/query-state";
+import { LevelFilter } from "@/features/level-filter";
+import { listWords } from "@/lib/api/endpoints";
+import type { CefrLevel, Word } from "@/lib/api/types";
+import { dayKey, isDue } from "@/lib/learner/logic";
+import { learner, useLearner } from "@/lib/learner/store";
+import { cn } from "@/lib/utils";
+
+export function BrowseWords() {
+  const [level, setLevel] = useState<CefrLevel | undefined>();
+  const [q, setQ] = useState("");
+  const query = useDeferredValue(q.trim());
+  const state = useLearner();
+  const { data, error, isPending } = useQuery({
+    queryKey: ["words", level, query],
+    queryFn: () => listWords({ level, q: query || undefined }),
+  });
+  const savedCount = Object.keys(state.saved).length;
+  const due = Object.values(state.saved).filter((word) => isDue(word, dayKey())).length;
+
+  return (
+    <section aria-labelledby="browse">
+      <h2 id="browse" className="text-h2">All words</h2>
+      <p className="mb-4 text-ink-soft">Most useful first. {savedCount} saved{due > 0 ? `, ${due} due today` : ""}.</p>
+
+      <label className="mb-4 flex min-h-12 items-center gap-3 rounded-control bg-sheet px-4 shadow-[inset_0_0_0_1.5px_var(--mist)] focus-within:shadow-[inset_0_0_0_2px_var(--ink)]">
+        <Search className="size-5 text-ink-soft" aria-hidden />
+        <span className="sr-only">Search words</span>
+        <input
+          type="search"
+          value={q}
+          onChange={(event) => setQ(event.target.value)}
+          placeholder="Search in English or Bangla"
+          className="h-full min-w-0 flex-1 bg-transparent outline-none"
+        />
+      </label>
+      <LevelFilter value={level} onChange={setLevel} />
+
+      {isPending ? <LoadingBlock /> : null}
+      {error ? <ErrorBlock error={error} /> : null}
+      {data && data.items.length === 0 ? <EmptyBlock>No words match “{q}”. Check the spelling or try another level.</EmptyBlock> : null}
+      <ul className="divide-y divide-mist border-y border-mist">
+        {data?.items.map((word) => <WordRow key={word.id} word={word} saved={!!state.saved[word.id]} />)}
+      </ul>
+    </section>
+  );
+}
+
+function WordRow({ word, saved }: { word: Word; saved: boolean }) {
+  const meaning = word.meanings[0];
+  return (
+    <li className="flex gap-4 py-5">
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h3 lang="en" className="text-h2">{word.lemma}</h3>
+          <span className="text-ink-soft">
+            {word.partOfSpeech.toLowerCase()}, {word.level}
+          </span>
+          {word.stress ? <span className="text-sm text-ink-soft" lang="en">{word.stress}</span> : null}
+        </div>
+        <p className="text-ink-soft">
+          {word.ipa ? <span lang="en">{word.ipa}</span> : null}
+          {word.banglaPronunciation ? <span className="ml-3">“{word.banglaPronunciation}”</span> : null}
+        </p>
+        {meaning ? (
+          <>
+            <p className="mt-2 text-lg font-semibold">{meaning.bnMeaning}</p>
+            <p lang="en" className="text-ink-soft">{meaning.enDefinition}</p>
+          </>
+        ) : null}
+        {word.bnLearnerNote ? <p className="mt-2 border-l-4 border-marigold pl-3 text-[0.95rem]">{word.bnLearnerNote}</p> : null}
+      </div>
+      <div className="flex shrink-0 flex-col items-center gap-2">
+        <ListenButton text={word.lemma} audioUrl={word.audioUrl} />
+        <button
+          type="button"
+          onClick={() => learner.toggleSaved(word.id, word.lemma, meaning?.bnMeaning ?? "")}
+          aria-pressed={saved}
+          aria-label={saved ? `Remove ${word.lemma} from saved words` : `Save ${word.lemma}`}
+          className={cn(
+            "grid size-10 place-items-center rounded-full",
+            saved ? "bg-ink text-paper" : "bg-mist/70 hover:bg-mist",
+          )}
+        >
+          {saved ? <BookmarkCheck className="size-[1.1rem]" aria-hidden /> : <Bookmark className="size-[1.1rem]" aria-hidden />}
+        </button>
+      </div>
+    </li>
+  );
+}
