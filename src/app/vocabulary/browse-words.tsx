@@ -31,7 +31,7 @@ export function BrowseWords() {
   return (
     <section aria-labelledby="browse">
       <h2 id="browse" className="text-h2">All words</h2>
-      <p className="mb-4 text-ink-soft">Most useful first. {savedCount} saved{due > 0 ? `, ${due} due today` : ""}.</p>
+      <p className="mb-4 text-ink-soft">Advanced first: C1, C2, then B2. {savedCount} saved{due > 0 ? `, ${due} due today` : ""}.</p>
 
       <label className="mb-4 flex min-h-12 items-center gap-3 rounded-control bg-sheet px-4 shadow-[inset_0_0_0_1.5px_var(--mist)] focus-within:shadow-[inset_0_0_0_2px_var(--ink)]">
         <Search className="size-5 text-ink-soft" aria-hidden />

@@ -33,7 +33,9 @@ const byLevel = <T extends { level?: CefrLevel }>(items: T[], level?: CefrLevel)
   level ? items.filter((item) => item.level === level) : items;
 
 /** Core dictionary plus the story library's intermediate and advanced words. */
-const allWords: Word[] = [...demoWords, ...libraryWords];
+const levelOrder: Record<CefrLevel, number> = { C1: 0, C2: 1, B2: 2, B1: 3, A2: 4, A1: 5 };
+/** Advanced words first: most learners already know A1–B1. */
+const allWords: Word[] = [...libraryWords, ...demoWords].sort((a, b) => levelOrder[a.level] - levelOrder[b.level]);
 const wordById = new Map(allWords.map((word) => [word.id, word]));
 /** Everyday stories first, then the story library's chapter series. */
 const allStories: Story[] = [...demoStories, ...libraryStories];
