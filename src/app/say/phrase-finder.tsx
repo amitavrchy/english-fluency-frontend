@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useDeferredValue, useState } from "react";
 import { ListenButton } from "@/components/listen-button";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/query-state";
+import { LevelFilter, byLevel, levelCounts, useLevel } from "@/features/level-filter";
 import { listMissions, searchPhrases } from "@/lib/api/endpoints";
 import type { MissionId, Phrase, Register } from "@/lib/api/types";
 import { learner } from "@/lib/learner/store";
@@ -32,6 +33,9 @@ export function PhraseFinder() {
     placeholderData: keepPreviousData,
   });
   const missionTitle = missions.data?.find((item) => item.id === mission)?.title;
+  const [level] = useLevel();
+  const leveled = (phrases.data ?? []).map((phrase) => ({ ...phrase, level: phrase.level ?? "B1" }));
+  const shown = byLevel(leveled, level);
 
   return (
     <div>
@@ -91,15 +95,16 @@ export function PhraseFinder() {
       </div>
 
       <div className="mt-4">
+        <LevelFilter counts={levelCounts(leveled)} />
         {phrases.isPending ? <LoadingBlock /> : null}
         {phrases.error ? <ErrorBlock error={phrases.error} /> : null}
-        {phrases.data && phrases.data.length === 0 ? (
+        {phrases.data && shown.length === 0 ? (
           <EmptyBlock>
-            No phrase matches “{q}” yet. Try a shorter word, or write it in Banglish, like “somoy” or “kobe”.
+            No phrase matches “{q}” at this level yet. Try “All levels”, a shorter word, or write it in Banglish, like “somoy” or “kobe”.
           </EmptyBlock>
         ) : null}
         <ul className="space-y-5">
-          {phrases.data?.map((phrase) => <PhraseItem key={phrase.id} phrase={phrase} />)}
+          {shown.map((phrase) => <PhraseItem key={phrase.id} phrase={phrase} />)}
         </ul>
       </div>
     </div>
@@ -115,7 +120,10 @@ function PhraseItem({ phrase }: { phrase: Phrase }) {
 
   return (
     <li className="sheet p-5">
-      <p className="text-sm text-ink-soft">{phrase.situation}</p>
+      <p className="text-sm text-ink-soft">
+        {phrase.level ? `${phrase.level}, ` : ""}
+        {phrase.situation}
+      </p>
       <p className="text-h3 font-semibold">{phrase.bn}</p>
 
       <div role="radiogroup" aria-label="How formal?" className="mt-3 flex gap-1 rounded-full bg-paper p-1">

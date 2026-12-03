@@ -6,16 +6,16 @@ import { useState } from "react";
 import { ListenButton } from "@/components/listen-button";
 import { PageHeader } from "@/components/page-header";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/query-state";
-import { LevelFilter } from "@/features/level-filter";
+import { LevelFilter, useLevel } from "@/features/level-filter";
 import { TimedPrompt } from "@/features/timed-prompt";
 import { listPrompts, listShadowing } from "@/lib/api/endpoints";
-import type { CefrLevel, ShadowingSentence } from "@/lib/api/types";
+import type { ShadowingSentence } from "@/lib/api/types";
 import { useRecorder } from "@/lib/audio/use-recorder";
 import { learner } from "@/lib/learner/store";
 import { cn } from "@/lib/utils";
 
 export default function SpeakingPage() {
-  const [level, setLevel] = useState<CefrLevel | undefined>();
+  const [level] = useLevel();
   const prompts = useQuery({ queryKey: ["prompts", level], queryFn: () => listPrompts({ level }) });
   const shadowing = useQuery({ queryKey: ["shadowing", level], queryFn: () => listShadowing({ level }) });
 
@@ -26,7 +26,7 @@ export default function SpeakingPage() {
         bn="স্পিকিং"
         description="Shadow a native line until it sounds like yours, then speak on your own against the clock."
       />
-      <LevelFilter value={level} onChange={setLevel} />
+      <LevelFilter />
 
       <section aria-labelledby="shadowing" className="mb-14">
         <h2 id="shadowing" className="text-h2">Shadowing</h2>

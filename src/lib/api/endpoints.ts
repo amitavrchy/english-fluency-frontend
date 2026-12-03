@@ -6,6 +6,7 @@ import { demoFixes } from "./demo/fixes";
 import { demoMissions } from "./demo/missions";
 import { demoPhrases } from "./demo/phrases";
 import { demoRehearsals } from "./demo/rehearsals";
+import { libraryStories, librarySeries, libraryWords } from "./demo/library";
 import { demoPlacement, demoSoundPairs, demoStories } from "./demo/stories";
 import type {
   BanglishFix,
@@ -18,6 +19,7 @@ import type {
   PlacementSet,
   SoundPair,
   Story,
+  StorySeries,
   Rehearsal,
   ShadowingSentence,
   SpeakingPrompt,
@@ -27,15 +29,21 @@ import type {
 /** Demo content behaves like the API: async, filtered, shaped the same. */
 const demo = <T>(value: T): Promise<T> => Promise.resolve(value);
 const page = <T>(items: T[]): Paged<T> => ({ items });
-const byLevel = <T extends { level: CefrLevel }>(items: T[], level?: CefrLevel) =>
+const byLevel = <T extends { level?: CefrLevel }>(items: T[], level?: CefrLevel) =>
   level ? items.filter((item) => item.level === level) : items;
+
+/** Core dictionary plus the story library's intermediate and advanced words. */
+const allWords: Word[] = [...demoWords, ...libraryWords];
+const wordById = new Map(allWords.map((word) => [word.id, word]));
+/** Everyday stories first, then the story library's chapter series. */
+const allStories: Story[] = [...demoStories, ...libraryStories];
 
 export const listWords = (params: { level?: CefrLevel; q?: string; page?: number } = {}) => {
   if (!siteConfig.demoContent) return apiGetPage<Word>("/vocabulary/words", params);
   const q = params.q?.toLowerCase();
   return demo(
     page(
-      byLevel(demoWords, params.level).filter(
+      byLevel(allWords, params.level).filter(
         (word) => !q || word.lemma.includes(q) || word.meanings.some((m) => m.bnMeaning.includes(q)),
       ),
     ),
@@ -62,42 +70,46 @@ export const listGrammarTopics = (params: { level?: CefrLevel } = {}) =>
 export const listMissions = () =>
   siteConfig.demoContent ? demo(demoMissions) : apiGet<Mission[]>("/life/missions");
 
-export const searchPhrases = (params: { q?: string; mission?: MissionId } = {}) =>
+export const searchPhrases = (params: { q?: string; mission?: MissionId; level?: CefrLevel } = {}) =>
   siteConfig.demoContent
-    ? demo(searchPhraseList(demoPhrases, params.q ?? "", params.mission))
+    ? demo(byLevel(searchPhraseList(demoPhrases, params.q ?? "", params.mission), params.level))
     : apiGet<Phrase[]>("/life/phrases", params);
 
-export const listRehearsals = () =>
-  siteConfig.demoContent ? demo(demoRehearsals) : apiGet<Rehearsal[]>("/life/rehearsals");
+export const listRehearsals = (params: { level?: CefrLevel } = {}) =>
+  siteConfig.demoContent ? demo(byLevel(demoRehearsals, params.level)) : apiGet<Rehearsal[]>("/life/rehearsals", params);
 
 export const getRehearsal = async (id: string) => {
   if (!siteConfig.demoContent) return apiGet<Rehearsal>(`/life/rehearsals/${id}`);
   return demoRehearsals.find((rehearsal) => rehearsal.id === id) ?? null;
 };
 
-export const listFixes = () =>
-  siteConfig.demoContent ? demo(demoFixes) : apiGet<BanglishFix[]>("/life/fixes");
+export const listFixes = (params: { level?: CefrLevel } = {}) =>
+  siteConfig.demoContent ? demo(byLevel(demoFixes, params.level)) : apiGet<BanglishFix[]>("/life/fixes", params);
 
 /** Dictionary entries for saved words (review sessions, stories). */
 export const getWords = (ids: string[]) =>
   siteConfig.demoContent
-    ? demo(demoWords.filter((word) => ids.includes(word.id)))
+    ? demo(ids.map((id) => wordById.get(id)).filter((word): word is Word => !!word))
     : apiGet<Word[]>("/vocabulary/words/by-ids", { ids: ids.join(",") });
 
 /** Every word in the dictionary; used for distractors and look-ups. */
 export const listAllWords = () =>
-  siteConfig.demoContent ? demo(demoWords) : apiGet<Word[]>("/vocabulary/words/all");
+  siteConfig.demoContent ? demo(allWords) : apiGet<Word[]>("/vocabulary/words/all");
 
-export const listStories = () =>
-  siteConfig.demoContent ? demo(demoStories) : apiGet<Story[]>("/life/stories");
+export const listStories = (params: { level?: CefrLevel } = {}) =>
+  siteConfig.demoContent ? demo(byLevel(allStories, params.level)) : apiGet<Story[]>("/life/stories", params);
+
+/** Chapter series of the story library, in reading order. */
+export const listStorySeries = (params: { level?: CefrLevel } = {}) =>
+  siteConfig.demoContent ? demo(byLevel(librarySeries, params.level)) : apiGet<StorySeries[]>("/life/story-series", params);
 
 export const getStory = async (id: string) => {
   if (!siteConfig.demoContent) return apiGet<Story>(`/life/stories/${id}`);
-  return demoStories.find((story) => story.id === id) ?? null;
+  return allStories.find((story) => story.id === id) ?? null;
 };
 
 export const getPlacementSet = () =>
   siteConfig.demoContent ? demo(demoPlacement) : apiGet<PlacementSet>("/vocabulary/placement");
 
-export const listSoundPairs = () =>
-  siteConfig.demoContent ? demo(demoSoundPairs) : apiGet<SoundPair[]>("/speaking/sound-pairs");
+export const listSoundPairs = (params: { level?: CefrLevel } = {}) =>
+  siteConfig.demoContent ? demo(byLevel(demoSoundPairs, params.level)) : apiGet<SoundPair[]>("/speaking/sound-pairs", params);

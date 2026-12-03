@@ -1,16 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
 import { PageHeader } from "@/components/page-header";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/query-state";
 import { CEFR_LEVELS } from "@/features/levels";
-import { LevelFilter } from "@/features/level-filter";
+import { LevelFilter, useLevel } from "@/features/level-filter";
 import { listGrammarTopics } from "@/lib/api/endpoints";
-import type { CefrLevel } from "@/lib/api/types";
 
 export default function GrammarPage() {
-  const [level, setLevel] = useState<CefrLevel | undefined>();
+  const [level] = useLevel();
   const { data, error, isPending } = useQuery({
     queryKey: ["grammar-topics", level],
     queryFn: () => listGrammarTopics({ level }),
@@ -26,7 +24,7 @@ export default function GrammarPage() {
         bn="গ্রামার"
         description="Only the grammar that changes how you speak, explained by comparing it with Bangla."
       />
-      <LevelFilter value={level} onChange={setLevel} />
+      <LevelFilter />
       {isPending ? <LoadingBlock /> : null}
       {error ? <ErrorBlock error={error} /> : null}
       {data && data.items.length === 0 ? <EmptyBlock>No topics at this level yet. Try another level.</EmptyBlock> : null}

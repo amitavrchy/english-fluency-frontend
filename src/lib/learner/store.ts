@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import type { MissionId } from "@/lib/api/types";
+import type { CefrLevel, MissionId } from "@/lib/api/types";
 import {
   type DayActivity,
   type Recall,
@@ -35,6 +35,8 @@ export interface LearnerState {
   usedIt: Record<string, string>;
   /** Pro entitlement token for the AI coach. Issued by the backend after payment. */
   proToken: string | null;
+  /** Level chosen in the A1–C2 filter; shared by every page. Null shows all levels. */
+  levelFilter: CefrLevel | null;
 }
 
 const KEY = "bolo.learner.v1";
@@ -54,6 +56,7 @@ export const initialState: LearnerState = {
   compared: [],
   usedIt: {},
   proToken: null,
+  levelFilter: null,
 };
 
 let state: LearnerState = initialState;
@@ -226,6 +229,9 @@ export const learner = {
   },
   logSessionMinutes(minutes: number) {
     if (minutes > 0) update((current) => bump(current, { minutes }));
+  },
+  setLevelFilter(level: CefrLevel | null) {
+    update((current) => ({ ...current, levelFilter: level }));
   },
   setProToken(token: string | null) {
     update((current) => ({ ...current, proToken: token?.trim() || null }));

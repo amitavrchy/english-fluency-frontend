@@ -5,6 +5,7 @@ import { Volume2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { PageHeader } from "@/components/page-header";
 import { ErrorBlock, LoadingBlock } from "@/components/query-state";
+import { LevelFilter, byLevel, levelCounts, useLevel } from "@/features/level-filter";
 import { listSoundPairs } from "@/lib/api/endpoints";
 import type { SoundPair } from "@/lib/api/types";
 import { speak } from "@/lib/audio/speak";
@@ -12,7 +13,10 @@ import { learner } from "@/lib/learner/store";
 import { cn } from "@/lib/utils";
 
 export default function SoundsPage() {
-  const pairs = useQuery({ queryKey: ["sound-pairs"], queryFn: listSoundPairs });
+  const [level] = useLevel();
+  const pairs = useQuery({ queryKey: ["sound-pairs"], queryFn: () => listSoundPairs() });
+  const leveled = (pairs.data ?? []).map((pair) => ({ ...pair, level: pair.level ?? "B1" }));
+  const shown = byLevel(leveled, level);
   return (
     <div>
       <PageHeader
@@ -22,7 +26,9 @@ export default function SoundsPage() {
       />
       {pairs.isPending ? <LoadingBlock /> : null}
       {pairs.error ? <ErrorBlock error={pairs.error} /> : null}
-      {pairs.data ? <Drill pairs={pairs.data} /> : null}
+      <LevelFilter counts={levelCounts(leveled)} />
+      {pairs.data && shown.length === 0 ? <p className="text-ink-soft">No sound pairs at this level. Sound pairs are for A2 and B1; choose one of those or “All levels”.</p> : null}
+      {shown.length ? <Drill key={level ?? "all"} pairs={shown} /> : null}
     </div>
   );
 }

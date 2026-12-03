@@ -4,7 +4,7 @@ import type { MissionId, Phrase, PhraseVariant } from "../types";
  * Compact authoring: p(id, bangla, "roman,keywords", situation, "mission,ids", casual, polite, formal, note?)
  * Leave a register empty ("") when it doesn't fit; the note attaches to the most formal variant.
  */
-function p(
+export function p(
   id: string,
   bn: string,
   roman: string,

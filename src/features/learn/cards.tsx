@@ -140,6 +140,9 @@ function WordDetails({ word }: { word: CardWord }) {
           <ListenButton text={entry.examples[0].en} label="Listen to the example" />
         </div>
       ) : null}
+      {!entry?.examples?.length && entry?.context?.bn ? (
+        <p className="font-phrase text-[1.05rem] text-ink-soft">“{entry.context.bn}”</p>
+      ) : null}
       {entry?.bnHook ? <Note title="মনে রাখার কৌশল">{entry.bnHook}</Note> : null}
       {entry?.soundTrap ? <Note title="উচ্চারণে সাবধান" tone="redpen">{entry.soundTrap}</Note> : null}
       {entry?.bnLearnerNote ? <Note title="খেয়াল করুন" tone="mist">{entry.bnLearnerNote}</Note> : null}

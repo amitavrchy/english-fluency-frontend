@@ -1,4 +1,5 @@
-import type { Rehearsal } from "../types";
+import type { CefrLevel, Rehearsal } from "../types";
+import { advancedRehearsals } from "./rehearsals-advanced";
 import { moreRehearsals } from "./rehearsals-more";
 
 const baseRehearsals: Rehearsal[] = [
@@ -99,4 +100,30 @@ const baseRehearsals: Rehearsal[] = [
   },
 ];
 
-export const demoRehearsals: Rehearsal[] = [...baseRehearsals, ...moreRehearsals];
+const rehearsalLevel: Record<string, CefrLevel> = {
+  cafe: "A2",
+  "hotel-checkin": "A2",
+  pharmacy: "A2",
+  neighbour: "A2",
+  standup: "B1",
+  "gp-appointment": "B1",
+  landlord: "B1",
+  "immigration-desk": "B1",
+  "visitor-visa": "B1",
+  "ielts-part1": "B1",
+  "hr-interview": "B1",
+  "call-centre-interview": "B1",
+  "visa-officer": "B2",
+  "client-call": "B2",
+  "angry-customer": "B2",
+  "scope-creep": "B2",
+  "presentation-qa": "B2",
+  "ielts-part3": "C1",
+  "technical-round": "C1",
+  "salary-talk": "C1",
+};
+
+export const demoRehearsals: Rehearsal[] = [...baseRehearsals, ...moreRehearsals, ...advancedRehearsals].map((rehearsal) => ({
+  ...rehearsal,
+  level: rehearsal.level ?? rehearsalLevel[rehearsal.id] ?? "B1",
+}));

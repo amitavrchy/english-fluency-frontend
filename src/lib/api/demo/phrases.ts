@@ -1,4 +1,5 @@
-import type { Phrase } from "../types";
+import type { CefrLevel, Phrase } from "../types";
+import { advancedPhrases } from "./phrases-advanced";
 import { morePhrases } from "./phrases-more";
 
 const basePhrases: Phrase[] = [
@@ -193,4 +194,17 @@ const basePhrases: Phrase[] = [
   },
 ];
 
-export const demoPhrases: Phrase[] = [...basePhrases, ...morePhrases];
+/** Longer, more formal phrases sit higher. Advanced phrases carry their own level. */
+const phraseLevel = (phrase: Phrase): CefrLevel => {
+  if (phrase.level) return phrase.level;
+  const longest = Math.max(...phrase.variants.map((variant) => variant.en.split(" ").length));
+  const formal = phrase.variants.some((variant) => variant.register === "formal");
+  if (longest >= 13 || (formal && longest >= 10)) return "B2";
+  if (longest >= 8 || formal) return "B1";
+  return "A2";
+};
+
+export const demoPhrases: Phrase[] = [...basePhrases, ...morePhrases, ...advancedPhrases].map((phrase) => ({
+  ...phrase,
+  level: phraseLevel(phrase),
+}));

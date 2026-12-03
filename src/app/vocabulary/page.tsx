@@ -9,6 +9,7 @@ import { listAllWords, listMissions } from "@/lib/api/endpoints";
 import { addDays, dayKey, isDue, reviewsBeforeDeadline, toBanglaDigits } from "@/lib/learner/logic";
 import { learner, useHydrated, useLearner } from "@/lib/learner/store";
 import { newWordLimit } from "@/lib/vocab/session";
+import { CEFR_LEVELS } from "@/features/levels";
 import { BrowseWords } from "./browse-words";
 
 const formatDay = (key: string) =>
@@ -26,6 +27,7 @@ export default function VocabularyPage() {
       />
       <TodayPanel />
       <MissionWords />
+      <LevelPacks />
       <Tools />
       <BrowseWords />
     </div>
@@ -171,6 +173,57 @@ function Tools() {
                 <span className="block text-ink-soft">{tool.text}</span>
               </span>
             </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const PACK = 20;
+
+/** Add the next unsaved words of a level to today's sessions, twenty at a time. */
+function LevelPacks() {
+  const state = useLearner();
+  const words = useQuery({ queryKey: ["all-words"], queryFn: listAllWords });
+  if (!words.data) return null;
+  const rows = CEFR_LEVELS.map((level) => {
+    const atLevel = words.data.filter((word) => word.level === level);
+    const saved = atLevel.filter((word) => state.saved[word.id]).length;
+    return { level, total: atLevel.length, saved, next: atLevel.filter((word) => !state.saved[word.id]).slice(0, PACK) };
+  }).filter((row) => row.total > 0);
+
+  return (
+    <section aria-labelledby="packs" className="mb-12">
+      <h2 id="packs" className="text-h2">Learn by level</h2>
+      <p className="mb-4 text-ink-soft">
+        {words.data.length.toLocaleString("en")} words from A1 to C2. Most new words are B2, C1 and C2, each first met in a story. Add twenty at a time; they join your daily session.
+      </p>
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {rows.map((row) => (
+          <li key={row.level} className="sheet flex flex-col gap-3 p-5">
+            <div className="flex items-baseline justify-between">
+              <span className="text-h2">{row.level}</span>
+              <span className="text-sm text-ink-soft tabular-nums">
+                {row.saved.toLocaleString("en")} / {row.total.toLocaleString("en")} added
+              </span>
+            </div>
+            <span className="block h-2 overflow-hidden rounded-full bg-mist" aria-hidden>
+              <span className="block h-full rounded-full bg-leaf" style={{ width: `${(row.saved / row.total) * 100}%` }} />
+            </span>
+            <button
+              type="button"
+              disabled={row.next.length === 0}
+              onClick={() =>
+                learner.saveMany(
+                  row.next.map((word) => ({ id: word.id, lemma: word.lemma, bn: word.meanings[0]?.bnMeaning ?? "" })),
+                  "story",
+                )
+              }
+              className="btn btn-quiet"
+            >
+              {row.next.length === 0 ? "All added" : `Add ${row.next.length} ${row.level} words`}
+            </button>
           </li>
         ))}
       </ul>

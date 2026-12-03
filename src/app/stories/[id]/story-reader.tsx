@@ -33,6 +33,7 @@ export function StoryReader({ story, words }: { story: Story; words: Word[] }) {
     <div className="pb-40">
       <header className="mb-8">
         <p className="text-sm text-ink-soft">
+          {story.series ? `${story.series.bnTitle}, chapter ${story.series.chapter}. ` : ""}
           {story.level}, {story.minutes} min read
         </p>
         <h1 className="matra mt-2 font-phrase text-[clamp(2rem,1.5rem+2.5vw,3rem)] leading-tight">{story.bnTitle}</h1>
@@ -215,7 +216,13 @@ function Quiz({ story, byId, minutes }: { story: Story; byId: Map<string, Word>;
           {!done ? (
             <button type="button" onClick={() => setRetake(true)} className="btn btn-quiet">Check again</button>
           ) : null}
-          <Link href="/stories" className="btn btn-quiet">Next story</Link>
+          {story.series && story.series.chapter < 10 ? (
+            <Link href={`/stories/${story.series.id}-${story.series.chapter + 1}`} className="btn btn-quiet">
+              Next chapter
+            </Link>
+          ) : (
+            <Link href="/stories" className="btn btn-quiet">Next story</Link>
+          )}
         </div>
       </div>
     );

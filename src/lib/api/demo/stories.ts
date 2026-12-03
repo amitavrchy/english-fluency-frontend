@@ -119,4 +119,7 @@ const baseSoundPairs: SoundPair[] = [
   { id: "zj-1", contrast: "z / j", a: "zest", b: "jest", bnTip: "z: মৌমাছির গুনগুনের মতো “জ়”। j: বাংলা “জ”-এর কাছাকাছি।" },
 ];
 
-export const demoSoundPairs: SoundPair[] = [...baseSoundPairs, ...moreSoundPairs];
+export const demoSoundPairs: SoundPair[] = [...baseSoundPairs, ...moreSoundPairs].map((pair, index) => ({
+  ...pair,
+  level: pair.level ?? (index < 20 ? "A2" : "B1"),
+}));

@@ -1,4 +1,5 @@
-import type { BanglishFix } from "../types";
+import type { BanglishFix, CefrLevel } from "../types";
+import { advancedFixes } from "./fixes-advanced";
 import { moreFixes } from "./fixes-more";
 
 const baseFixes: BanglishFix[] = [
@@ -20,4 +21,9 @@ const baseFixes: BanglishFix[] = [
   { id: "f-mentionnot", wrong: "Mention not.", right: "You're welcome.", bnWhy: "ধন্যবাদের উত্তরে “You're welcome” বা “No problem” বলুন।", category: "daily" },
 ];
 
-export const demoFixes: BanglishFix[] = [...baseFixes, ...moreFixes];
+const fixLevel: Record<BanglishFix["category"], CefrLevel> = { introductions: "A2", daily: "A2", grammar: "B1", office: "B2" };
+
+export const demoFixes: BanglishFix[] = [...baseFixes, ...moreFixes, ...advancedFixes].map((fix) => ({
+  ...fix,
+  level: fix.level ?? fixLevel[fix.category],
+}));

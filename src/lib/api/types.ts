@@ -60,6 +60,8 @@ export interface Word {
   confusableWith?: string[];
   /** Shown once both words are known well. */
   compareNote?: string;
+  /** Where a story-library word was first met: the Bangla sentence and the story. */
+  context?: { bn: string; storyId: string };
 }
 
 export interface ShadowingSentence {
@@ -143,6 +145,8 @@ export interface PhraseVariant {
 }
 
 export interface Phrase {
+  /** CEFR level; set where the demo set is assembled. */
+  level?: CefrLevel;
   id: string;
   /** What the learner wants to say, in Bangla. */
   bn: string;
@@ -164,6 +168,8 @@ export interface RehearsalLine {
 }
 
 export interface Rehearsal {
+  /** CEFR level; set where the demo set is assembled. */
+  level?: CefrLevel;
   id: string;
   missionId: MissionId;
   title: string;
@@ -174,6 +180,8 @@ export interface Rehearsal {
 }
 
 export interface BanglishFix {
+  /** CEFR level; set where the demo set is assembled. */
+  level?: CefrLevel;
   id: string;
   wrong: string;
   right: string;
@@ -192,6 +200,20 @@ export interface Story {
   minutes: number;
   missionId?: MissionId;
   paragraphs: string[];
+  /** Story-library series this story is a chapter of. */
+  series?: { id: string; title: string; bnTitle: string; chapter: number };
+}
+
+/** A series of chapter stories in the story library, read in order. */
+export interface StorySeries {
+  id: string;
+  title: string;
+  bnTitle: string;
+  blurb: string;
+  level: CefrLevel;
+  theme: string;
+  storyIds: string[];
+  wordCount: number;
 }
 
 export interface PlacementSet {
@@ -202,6 +224,8 @@ export interface PlacementSet {
 }
 
 export interface SoundPair {
+  /** CEFR level; set where the demo set is assembled. */
+  level?: CefrLevel;
   id: string;
   contrast: string;
   a: string;

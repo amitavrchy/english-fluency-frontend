@@ -4,7 +4,7 @@ type Them = ["t", en: string, bn: string];
 type You = ["y", sample: string, hints: string, seconds: number];
 
 /** Compact authoring: partner lines ["t", en, bn], learner lines ["y", sample answer, "hint|hint", seconds]. */
-function r(
+export function r(
   id: string,
   missionId: MissionId,
   title: string,

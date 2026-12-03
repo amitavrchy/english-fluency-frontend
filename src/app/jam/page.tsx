@@ -5,6 +5,7 @@ import { Pause, Play, SkipForward } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PageHeader } from "@/components/page-header";
 import { ErrorBlock, LoadingBlock } from "@/components/query-state";
+import { LevelFilter, useLevel } from "@/features/level-filter";
 import { listShadowing, searchPhrases } from "@/lib/api/endpoints";
 import { speak, stopSpeaking } from "@/lib/audio/speak";
 import { learner, useLearner } from "@/lib/learner/store";
@@ -31,8 +32,9 @@ const sleep = (ms: number) => new Promise((resolve) => window.setTimeout(resolve
 export default function JamPage() {
   const state = useLearner();
   const mission = state.mission?.id;
-  const phrases = useQuery({ queryKey: ["phrases", "", mission], queryFn: () => searchPhrases({ mission }) });
-  const shadowing = useQuery({ queryKey: ["shadowing", undefined], queryFn: () => listShadowing() });
+  const [level] = useLevel();
+  const phrases = useQuery({ queryKey: ["phrases", "", mission, level], queryFn: () => searchPhrases({ mission, level }) });
+  const shadowing = useQuery({ queryKey: ["shadowing", level], queryFn: () => listShadowing({ level }) });
 
   const lines = useMemo<JamLine[]>(() => {
     const fromPhrases = (phrases.data ?? []).map((phrase) => {
@@ -119,6 +121,7 @@ export default function JamPage() {
         bn="জ্যাম মোড"
         description="Stuck in traffic or on a long bus ride? Put your earphones in. You'll hear a line, repeat it, hear it again and repeat once more. The screen stays awake, so turn the brightness down."
       />
+      <LevelFilter />
 
       <section aria-live="polite" className="sheet flex min-h-[22rem] flex-col justify-between gap-8 p-6 sm:p-8">
         {line ? (

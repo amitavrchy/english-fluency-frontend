@@ -3,18 +3,22 @@
 import { useQuery } from "@tanstack/react-query";
 import { Bookmark, BookmarkCheck, Search } from "lucide-react";
 import { useDeferredValue, useState } from "react";
+import Link from "next/link";
 import { ListenButton } from "@/components/listen-button";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/query-state";
-import { LevelFilter } from "@/features/level-filter";
+import { LevelFilter, useLevel } from "@/features/level-filter";
 import { listWords } from "@/lib/api/endpoints";
-import type { CefrLevel, Word } from "@/lib/api/types";
+import type { Word } from "@/lib/api/types";
 import { dayKey, isDue } from "@/lib/learner/logic";
 import { learner, useLearner } from "@/lib/learner/store";
 import { cn } from "@/lib/utils";
 
+const PAGE = 60;
+
 export function BrowseWords() {
-  const [level, setLevel] = useState<CefrLevel | undefined>();
+  const [level] = useLevel();
   const [q, setQ] = useState("");
+  const [limit, setLimit] = useState(PAGE);
   const query = useDeferredValue(q.trim());
   const state = useLearner();
   const { data, error, isPending } = useQuery({
@@ -40,14 +44,25 @@ export function BrowseWords() {
           className="h-full min-w-0 flex-1 bg-transparent outline-none"
         />
       </label>
-      <LevelFilter value={level} onChange={setLevel} />
+      <LevelFilter />
 
       {isPending ? <LoadingBlock /> : null}
       {error ? <ErrorBlock error={error} /> : null}
       {data && data.items.length === 0 ? <EmptyBlock>No words match “{q}”. Check the spelling or try another level.</EmptyBlock> : null}
+      {data ? (
+        <p className="mb-2 text-sm text-ink-soft">
+          {data.items.length.toLocaleString("en")} {data.items.length === 1 ? "word" : "words"}
+          {level ? ` at ${level}` : ""}
+        </p>
+      ) : null}
       <ul className="divide-y divide-mist border-y border-mist">
-        {data?.items.map((word) => <WordRow key={word.id} word={word} saved={!!state.saved[word.id]} />)}
+        {data?.items.slice(0, limit).map((word) => <WordRow key={word.id} word={word} saved={!!state.saved[word.id]} />)}
       </ul>
+      {data && data.items.length > limit ? (
+        <button type="button" onClick={() => setLimit((current) => current + PAGE)} className="btn btn-quiet mt-4 w-full">
+          Show {Math.min(PAGE, data.items.length - limit)} more
+        </button>
+      ) : null}
     </section>
   );
 }
@@ -68,6 +83,14 @@ function WordRow({ word, saved }: { word: Word; saved: boolean }) {
           {word.ipa ? <span lang="en">{word.ipa}</span> : null}
           {word.banglaPronunciation ? <span className="ml-3">“{word.banglaPronunciation}”</span> : null}
         </p>
+        {word.context?.bn ? (
+          <p className="mt-2 font-phrase text-[0.98rem] text-ink-soft">
+            “{word.context.bn}”{" "}
+            <Link href={`/stories/${word.context.storyId}`} className="font-sans text-sm font-semibold text-ink underline underline-offset-2">
+              Read the story
+            </Link>
+          </p>
+        ) : null}
         {meaning ? (
           <>
             <p className="mt-2 text-lg font-semibold">{meaning.bnMeaning}</p>

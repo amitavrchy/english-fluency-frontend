@@ -6,6 +6,7 @@ import { useState } from "react";
 import { ListenButton } from "@/components/listen-button";
 import { PageHeader } from "@/components/page-header";
 import { ErrorBlock, LoadingBlock } from "@/components/query-state";
+import { LevelFilter, byLevel, levelCounts, useLevel } from "@/features/level-filter";
 import { listFixes } from "@/lib/api/endpoints";
 import type { BanglishFix } from "@/lib/api/types";
 import { learner } from "@/lib/learner/store";
@@ -24,8 +25,10 @@ export function RedPen() {
   const params = useSearchParams();
   const category = (params.get("category") as BanglishFix["category"] | null) ?? "all";
   const [testMode, setTestMode] = useState(false);
-  const fixes = useQuery({ queryKey: ["fixes"], queryFn: listFixes });
-  const shown = (fixes.data ?? []).filter((fix) => category === "all" || fix.category === category);
+  const [level] = useLevel();
+  const fixes = useQuery({ queryKey: ["fixes"], queryFn: () => listFixes() });
+  const inCategory = (fixes.data ?? []).filter((fix) => category === "all" || fix.category === category);
+  const shown = byLevel(inCategory.map((fix) => ({ ...fix, level: fix.level ?? "B1" })), level);
 
   return (
     <div>
@@ -35,6 +38,7 @@ export function RedPen() {
         description="English that sounds right in Bangla but confuses native speakers. Each one is corrected, with the reason in Bangla."
       />
 
+      <LevelFilter counts={levelCounts(inCategory.map((fix) => ({ level: fix.level ?? "B1" })))} />
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div role="group" aria-label="Topic" className="flex flex-wrap gap-1.5">
           {categories.map((item) => (
@@ -60,6 +64,7 @@ export function RedPen() {
 
       {fixes.isPending ? <LoadingBlock /> : null}
       {fixes.error ? <ErrorBlock error={fixes.error} /> : null}
+      {fixes.data && shown.length === 0 ? <p className="text-ink-soft">No fixes at this level in this topic yet. Try another level or topic.</p> : null}
       <ul className="space-y-4">
         {shown.map((fix) => (
           <FixItem key={`${fix.id}-${testMode}`} fix={fix} hidden={testMode} />
