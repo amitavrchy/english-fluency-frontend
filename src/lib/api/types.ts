@@ -86,6 +86,20 @@ export interface SpeakingPrompt {
   usefulPhrases: { en: string; bn?: string }[];
 }
 
+/** A full grammar lesson, explained against Bangla. */
+export interface GrammarLesson {
+  slug: string;
+  title: string;
+  bnTitle: string;
+  level: CefrLevel;
+  /** Why it matters, in Bangla. */
+  intro: string;
+  rules: { en: string; bn: string }[];
+  examples: { en: string; bn: string }[];
+  mistakes: { wrong: string; right: string; bnWhy: string }[];
+  quiz: { prompt: string; options: string[]; answer: string }[];
+}
+
 export interface GrammarTopicSummary {
   id: string;
   slug: string;
@@ -109,9 +123,15 @@ export type MissionId =
   | "call-centre"
   | "presentation"
   | "doctor-visit"
-  | "new-neighbours";
+  | "new-neighbours"
+  | "salary-talk"
+  | "study-abroad"
+  | "ielts-writing"
+  | "lead-meetings"
+  | "public-speaking"
+  | "settle-abroad";
 
-export type StepKind = "phrases" | "rehearse" | "fixes" | "shadow" | "words" | "prompt";
+export type StepKind = "phrases" | "rehearse" | "fixes" | "shadow" | "words" | "prompt" | "grammar" | "story";
 
 export interface MissionStep {
   id: string;

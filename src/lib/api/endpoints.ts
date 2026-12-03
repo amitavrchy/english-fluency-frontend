@@ -1,16 +1,18 @@
 import { siteConfig } from "@/config/site";
 import { searchPhrases as searchPhraseList } from "@/lib/phrase-search";
 import { apiGet, apiGetPage } from "./client";
-import { demoGrammar, demoPrompts, demoShadowing, demoWords } from "./demo/content";
+import { demoGrammar, demoPrompts, demoShadowing, demoWords, grammarLessons } from "./demo/content";
 import { demoFixes } from "./demo/fixes";
 import { demoMissions } from "./demo/missions";
 import { demoPhrases } from "./demo/phrases";
 import { demoRehearsals } from "./demo/rehearsals";
+import { basicWords } from "./demo/basic-words";
 import { libraryStories, librarySeries, libraryWords } from "./demo/library";
 import { demoPlacement, demoSoundPairs, demoStories } from "./demo/stories";
 import type {
   BanglishFix,
   CefrLevel,
+  GrammarLesson,
   GrammarTopicSummary,
   Mission,
   MissionId,
@@ -35,7 +37,8 @@ const byLevel = <T extends { level?: CefrLevel }>(items: T[], level?: CefrLevel)
 /** Core dictionary plus the story library's intermediate and advanced words. */
 const levelOrder: Record<CefrLevel, number> = { C1: 0, C2: 1, B2: 2, B1: 3, A2: 4, A1: 5 };
 /** Advanced words first: most learners already know A1–B1. */
-const allWords: Word[] = [...libraryWords, ...demoWords].sort((a, b) => levelOrder[a.level] - levelOrder[b.level]);
+const everyday = basicWords(new Set([...demoWords, ...libraryWords].map((word) => word.lemma.toLowerCase())));
+const allWords: Word[] = [...libraryWords, ...demoWords, ...everyday].sort((a, b) => levelOrder[a.level] - levelOrder[b.level]);
 const wordById = new Map(allWords.map((word) => [word.id, word]));
 /** Everyday stories first, then the story library's chapter series. */
 const allStories: Story[] = [...demoStories, ...libraryStories];
@@ -66,6 +69,12 @@ export const listGrammarTopics = (params: { level?: CefrLevel } = {}) =>
   siteConfig.demoContent
     ? demo(page(byLevel(demoGrammar, params.level)))
     : apiGetPage<GrammarTopicSummary>("/grammar/topics", params);
+
+/** A full grammar lesson; null when the topic has no lesson yet. */
+export const getGrammarLesson = async (slug: string) => {
+  if (!siteConfig.demoContent) return apiGet<GrammarLesson>(`/grammar/topics/${slug}`);
+  return grammarLessons.find((item) => item.slug === slug) ?? null;
+};
 
 // Life features (backend: `/life/*`, to be added).
 

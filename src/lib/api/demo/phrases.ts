@@ -1,5 +1,6 @@
-import type { CefrLevel, Phrase } from "../types";
+import type { CefrLevel, MissionId, Phrase } from "../types";
 import { advancedPhrases } from "./phrases-advanced";
+import { extraPhrases } from "./phrases-extra";
 import { morePhrases } from "./phrases-more";
 
 const basePhrases: Phrase[] = [
@@ -204,7 +205,46 @@ const phraseLevel = (phrase: Phrase): CefrLevel => {
   return "A2";
 };
 
-export const demoPhrases: Phrase[] = [...basePhrases, ...morePhrases, ...advancedPhrases].map((phrase) => ({
+/** Phrases that also serve the newer missions. */
+const alsoFor: Record<string, MissionId[]> = {
+  "pa-meet-halfway": ["salary-talk", "lead-meetings"],
+  "pa-best-offer": ["salary-talk"],
+  "pa-in-writing": ["salary-talk", "lead-meetings"],
+  "px-salary-ask": ["salary-talk"],
+  "pa-walk-away": ["salary-talk"],
+  "pa-leverage": ["salary-talk", "lead-meetings"],
+  "px-visa-purpose": ["study-abroad"],
+  "px-return-plan": ["study-abroad"],
+  "px-documents-ready": ["study-abroad", "settle-abroad"],
+  "pa-sponsor": ["study-abroad"],
+  "pa-hedge": ["study-abroad", "ielts-writing"],
+  "pa-dont-know": ["study-abroad", "public-speaking"],
+  "pa-both-sides": ["ielts-writing"],
+  "pa-correlation": ["ielts-writing"],
+  "px-cause-effect": ["ielts-writing"],
+  "px-solution-suggest": ["ielts-writing"],
+  "px-nuanced-view": ["ielts-writing"],
+  "pa-park-it": ["lead-meetings"],
+  "pa-sum-up": ["lead-meetings"],
+  "pa-who-owns": ["lead-meetings"],
+  "px-timebox": ["lead-meetings"],
+  "px-action-points": ["lead-meetings"],
+  "px-open-talk": ["public-speaking"],
+  "px-anecdote": ["public-speaking"],
+  "px-rhetorical": ["public-speaking"],
+  "px-wrap-up": ["public-speaking"],
+  "px-handle-hostile": ["public-speaking"],
+  "px-call-to-action": ["public-speaking"],
+  "px-card": ["settle-abroad"],
+  "px-wifi": ["settle-abroad"],
+  "px-lost": ["settle-abroad"],
+  "px-allergic": ["settle-abroad"],
+  "px-parcel": ["settle-abroad"],
+  "px-confirm-booking": ["settle-abroad"],
+};
+
+export const demoPhrases: Phrase[] = [...basePhrases, ...morePhrases, ...advancedPhrases, ...extraPhrases].map((phrase) => ({
   ...phrase,
+  missionIds: [...phrase.missionIds, ...(alsoFor[phrase.id] ?? [])],
   level: phraseLevel(phrase),
 }));

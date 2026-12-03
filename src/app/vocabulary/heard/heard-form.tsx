@@ -29,13 +29,18 @@ export function HeardForm() {
   const clean = lemma.trim().toLowerCase();
   const match = clean.length > 1 ? words.data?.find((word) => word.lemma === clean) : undefined;
   const alreadySaved = match ? !!state.saved[match.id] : false;
+  // Close matches while typing: words that start with what was typed, advanced words first.
+  const suggestions =
+    !match && clean.length > 1
+      ? (words.data ?? []).filter((word) => word.lemma.toLowerCase().startsWith(clean) && word.lemma.toLowerCase() !== clean).slice(0, 6)
+      : [];
 
   return (
     <div>
       <PageHeader
         title="I heard a word"
         bn="নতুন শুনলাম"
-        description="Words from your own day are the easiest to remember. Save it now and it joins your reviews."
+        description="Words from your own day are the easiest to remember. Type it and we’ll look it up in over 4,000 words, then it joins your reviews."
       />
 
       {savedId ? (
@@ -78,14 +83,41 @@ export function HeardForm() {
             />
           </div>
 
+          {suggestions.length ? (
+            <div>
+              <p className="text-sm font-semibold text-ink-soft">Did you mean</p>
+              <ul className="mt-1 flex flex-wrap gap-2">
+                {suggestions.map((word) => (
+                  <li key={word.id}>
+                    <button
+                      type="button"
+                      onClick={() => setLemma(word.lemma)}
+                      className="rounded-full px-3 py-1.5 text-left shadow-[inset_0_0_0_1.5px_var(--mist)] hover:shadow-[inset_0_0_0_1.5px_var(--ink-soft)]"
+                    >
+                      <span lang="en" className="font-semibold">{word.lemma}</span>
+                      <span className="ml-2 text-sm text-ink-soft">
+                        {word.level}, {word.meanings[0]?.bnMeaning}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
           {match ? (
             <div className="sheet flex items-start gap-3 p-4">
               <div className="flex-1">
                 <p className="font-semibold">Found it in the dictionary</p>
                 <p className="text-lg">{match.meanings[0]?.bnMeaning}</p>
+                {match.meanings[0]?.enDefinition ? <p lang="en" className="text-ink-soft">{match.meanings[0].enDefinition}</p> : null}
                 <p className="text-sm text-ink-soft">
-                  {match.ipa} “{match.banglaPronunciation}”
+                  {match.level}
+                  {match.ipa ? `, ${match.ipa}` : ""}
+                  {match.banglaPronunciation ? ` “${match.banglaPronunciation}”` : ""}
                 </p>
+                {match.examples?.[0] ? <p lang="en" className="mt-1 font-phrase">{match.examples[0].en}</p> : null}
+                {!match.examples?.length && match.context?.bn ? <p className="mt-1 font-phrase text-ink-soft">“{match.context.bn}”</p> : null}
               </div>
               <ListenButton text={match.lemma} audioUrl={match.audioUrl} />
             </div>

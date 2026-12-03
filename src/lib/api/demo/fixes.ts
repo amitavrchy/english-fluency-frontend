@@ -1,5 +1,6 @@
 import type { BanglishFix, CefrLevel } from "../types";
 import { advancedFixes } from "./fixes-advanced";
+import { extraFixes } from "./fixes-extra";
 import { moreFixes } from "./fixes-more";
 
 const baseFixes: BanglishFix[] = [
@@ -23,7 +24,7 @@ const baseFixes: BanglishFix[] = [
 
 const fixLevel: Record<BanglishFix["category"], CefrLevel> = { introductions: "A2", daily: "A2", grammar: "B1", office: "B2" };
 
-export const demoFixes: BanglishFix[] = [...baseFixes, ...moreFixes, ...advancedFixes].map((fix) => ({
+export const demoFixes: BanglishFix[] = [...baseFixes, ...moreFixes, ...advancedFixes, ...extraFixes].map((fix) => ({
   ...fix,
   level: fix.level ?? fixLevel[fix.category],
 }));

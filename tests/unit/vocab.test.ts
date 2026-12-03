@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { demoWords } from "@/lib/api/demo/words";
 import { demoPlacement, demoStories } from "@/lib/api/demo/stories";
+import { libraryWords } from "@/lib/api/demo/library";
 import { demoMissions } from "@/lib/api/demo/missions";
 import { newSavedWord, reviewWord, reviewsBeforeDeadline } from "@/lib/learner/logic";
 import { checkAnswer, markLetters } from "@/lib/vocab/answer";
@@ -9,6 +10,7 @@ import { buildSession, modeFor, newWordLimit, pairKey } from "@/lib/vocab/sessio
 import { buildStoryQuiz, parseParagraph, storyWordIds } from "@/lib/vocab/story";
 
 const words = new Map(demoWords.map((word) => [word.id, word]));
+const libraryIds = new Set(libraryWords.map((word) => word.id));
 const today = "2026-12-03";
 
 describe("deadline-aware spacing", () => {
@@ -115,7 +117,7 @@ describe("stories", () => {
   });
   it("every story word and mission word exists in the dictionary", () => {
     for (const story of demoStories) for (const id of storyWordIds(story)) expect(words.has(id), `${story.id}: ${id}`).toBe(true);
-    for (const mission of demoMissions) for (const id of mission.wordIds) expect(words.has(id), `${mission.id}: ${id}`).toBe(true);
+    for (const mission of demoMissions) for (const id of mission.wordIds) expect(words.has(id) || libraryIds.has(id), `${mission.id}: ${id}`).toBe(true);
   });
   it("builds a quiz question per word with the answer among four options", () => {
     for (const story of demoStories) {

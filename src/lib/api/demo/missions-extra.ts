@@ -1,0 +1,103 @@
+import type { Mission, MissionStep, StepKind } from "../types";
+
+const step = (id: string, kind: StepKind, title: string, bnTitle: string, minutes: number, href: string): MissionStep => ({ id, kind, title, bnTitle, minutes, href });
+
+/** Missions for upper-intermediate and advanced learners. */
+export const extraMissions: Mission[] = [
+  {
+    id: "salary-talk",
+    title: "Salary and promotion talk",
+    bnTitle: "বেতন ও পদোন্নতির আলোচনা",
+    forWhom: "Negotiating an offer, asking for a raise or a promotion",
+    dateQuestion: "When is the conversation?",
+    wordIds: ["b-leverage", "b-counteroffer", "b-valuation", "b-retain", "b-increment", "b-competency", "b-objective", "b-recognition", "b-assertive", "b-candid", "b-track-record", "b-decisive"],
+    steps: [
+      step("st-1", "phrases", "Phrases for asking for more", "বেশি চাওয়ার ভাষা", 4, "/say?mission=job-interview"),
+      step("st-2", "grammar", "Polite requests that still sound firm", "ভদ্র কিন্তু দৃঢ় অনুরোধ", 5, "/grammar/polite-requests"),
+      step("st-3", "rehearse", "Rehearse the salary negotiation", "বেতন নিয়ে রিহার্সাল", 4, "/rehearse/salary-talk"),
+      step("st-4", "rehearse", "Rehearse the job offer call", "চাকরির প্রস্তাবের ফোন", 5, "/rehearse/job-offer-call"),
+      step("st-5", "prompt", "Explain why you deserve a promotion", "পদোন্নতির যুক্তি", 3, "/speaking#prompts"),
+      step("st-6", "rehearse", "Rehearse asking for a promotion", "প্রমোশন চাওয়ার রিহার্সাল", 6, "/rehearse/performance-review"),
+    ],
+  },
+  {
+    id: "study-abroad",
+    title: "Study abroad",
+    bnTitle: "বিদেশে উচ্চশিক্ষা",
+    forWhom: "Admissions interviews, visa follow-ups and your first weeks at university",
+    dateQuestion: "When does your programme start?",
+    wordIds: ["b-supervisor", "b-research-question", "b-methodology", "b-literature-review", "b-statement-of-purpose", "b-plagiarism", "b-cite", "b-hypothesis", "b-empirical", "b-peer-review", "b-interdisciplinary", "b-rigorous", "b-limitation"],
+    steps: [
+      step("sa-1", "story", "Read: the research years", "গল্প: গবেষণার দিনগুলো", 6, "/stories/campus-1"),
+      step("sa-2", "rehearse", "Rehearse the tough visa follow-ups", "ভিসার কঠিন প্রশ্ন", 5, "/rehearse/embassy-followup"),
+      step("sa-3", "grammar", "Hedging like an academic", "একাডেমিক সতর্ক ভাষা", 5, "/grammar/hedging-language"),
+      step("sa-4", "rehearse", "Meet your supervisor", "সুপারভাইজারের সাথে মিটিং", 6, "/rehearse/academic-supervisor"),
+      step("sa-5", "words", "Academic words", "একাডেমিক শব্দ", 5, "/vocabulary"),
+      step("sa-6", "rehearse", "Handle a hostile conference question", "সম্মেলনে কঠিন প্রশ্ন", 5, "/rehearse/conference-qa"),
+    ],
+  },
+  {
+    id: "ielts-writing",
+    title: "IELTS Writing Task 2",
+    bnTitle: "আইইএলটিএস রাইটিং",
+    forWhom: "Essays that score Band 7 and above",
+    dateQuestion: "When is your test?",
+    wordIds: ["b-curriculum", "b-sedentary", "b-food-security", "b-remittance", "b-brain-drain", "b-ageing-population", "b-inequality", "b-sustainable", "b-detrimental", "b-feasible", "b-on-balance", "b-proficiency"],
+    steps: [
+      step("iw-1", "story", "Read: Band 8 diary, writing", "গল্প: রাইটিংয়ের ডায়েরি", 6, "/stories/ielts2-1"),
+      step("iw-2", "grammar", "Discourse markers", "যুক্তির সংযোজক", 5, "/grammar/discourse-markers"),
+      step("iw-3", "grammar", "Nominalisation for formal style", "বিশেষ্যকরণ", 5, "/grammar/nominalisation"),
+      step("iw-4", "fixes", "Red pen: academic mistakes", "একাডেমিক ভুল", 4, "/fixes?category=grammar"),
+      step("iw-5", "prompt", "Argue both sides, then give your view", "দুই দিক, তারপর মত", 4, "/speaking#prompts"),
+      step("iw-6", "grammar", "Formal and informal register", "আনুষ্ঠানিকতার মাত্রা", 5, "/grammar/register-formality"),
+    ],
+  },
+  {
+    id: "lead-meetings",
+    title: "Lead meetings and negotiate",
+    bnTitle: "মিটিং পরিচালনা ও দর-কষাকষি",
+    forWhom: "Team leads and managers who run meetings in English",
+    dateQuestion: "When is the big meeting?",
+    wordIds: ["b-consensus", "b-stakeholder", "b-deliverable", "b-key-performance-indicator", "b-batna", "b-anchor", "b-win-win", "b-concession", "b-memorandum-of-understanding", "b-delegate", "b-accountability", "b-candour", "b-pivot"],
+    steps: [
+      step("lm-1", "phrases", "Run the meeting: park, recap, assign", "মিটিং চালানোর ভাষা", 4, "/say?mission=office"),
+      step("lm-2", "story", "Read: notes from the boardroom", "গল্প: বোর্ডরুমের নোট", 6, "/stories/boardroom-1"),
+      step("lm-3", "rehearse", "Defend your budget", "বাজেট রক্ষা", 6, "/rehearse/budget-defence"),
+      step("lm-4", "rehearse", "Negotiate with a supplier", "সরবরাহকারীর সাথে দর-কষাকষি", 6, "/rehearse/supplier-negotiation"),
+      step("lm-5", "rehearse", "Mediate a team conflict", "টিমের বিরোধ মেটানো", 6, "/rehearse/mediation"),
+      step("lm-6", "grammar", "Cleft sentences for emphasis", "জোর দেওয়ার বাক্য", 5, "/grammar/cleft-sentences"),
+    ],
+  },
+  {
+    id: "public-speaking",
+    title: "Public speaking and media",
+    bnTitle: "জনসমক্ষে বক্তৃতা ও মিডিয়া",
+    forWhom: "Conference talks, interviews with journalists and press briefings",
+    dateQuestion: "When do you speak?",
+    wordIds: ["b-rhetoric", "b-ethos", "b-pathos", "b-logos", "b-anecdote", "b-rhetorical-question", "b-persuasive", "b-eloquent", "b-compelling", "b-credibility", "b-composure", "b-evasive", "b-candid", "b-articulate"],
+    steps: [
+      step("ps-1", "story", "Read: the debate club", "গল্প: বিতর্ক ক্লাব", 6, "/stories/ideas-4"),
+      step("ps-2", "shadow", "Shadow confident advanced lines", "উন্নত বাক্যে শ্যাডোয়িং", 5, "/speaking"),
+      step("ps-3", "rehearse", "Radio interview", "রেডিও সাক্ষাৎকার", 6, "/rehearse/media-interview"),
+      step("ps-4", "grammar", "Inversion for impact", "উল্টো ক্রমে জোর", 5, "/grammar/inversion"),
+      step("ps-5", "rehearse", "Press conference after a crisis", "সংকটের পর সংবাদ সম্মেলন", 6, "/rehearse/crisis-press"),
+      step("ps-6", "prompt", "Respond to public criticism", "সমালোচনার জবাব", 4, "/speaking#prompts"),
+    ],
+  },
+  {
+    id: "settle-abroad",
+    title: "Settle in a new country",
+    bnTitle: "নতুন দেশে থিতু হওয়া",
+    forWhom: "Your first month abroad: bank, phone, flat, doctor and school",
+    dateQuestion: "When do you land?",
+    wordIds: ["b-permanent-residence", "b-biometrics", "b-culture-shock", "b-social-insurance-number", "b-health-card", "b-canadian-experience", "b-networking", "b-small-talk", "b-family-doctor", "b-walk-in-clinic", "b-diaspora", "b-belonging", "b-assimilate"],
+    steps: [
+      step("se-1", "story", "Read: a new life in Toronto", "গল্প: টরন্টোয় নতুন জীবন", 6, "/stories/abroad-1"),
+      step("se-2", "rehearse", "Get a phone plan", "মোবাইল প্ল্যান", 4, "/rehearse/phone-plan"),
+      step("se-3", "rehearse", "Open a bank account", "ব্যাংক অ্যাকাউন্ট", 5, "/rehearse/bank-account"),
+      step("se-4", "rehearse", "Negotiate your rent", "ভাড়া নিয়ে দর-কষাকষি", 5, "/rehearse/rent-negotiation"),
+      step("se-5", "rehearse", "Book at the clinic", "ক্লিনিকে সময় নেওয়া", 3, "/rehearse/doctor-reception"),
+      step("se-6", "rehearse", "Parent–teacher meeting", "শিক্ষকের সাথে মিটিং", 5, "/rehearse/parent-teacher"),
+    ],
+  },
+];

@@ -143,6 +143,12 @@ const tips = {
   ie: "ee (sheep): লম্বা, ঠোঁট হাসির মতো ছড়ানো। i (ship): ছোট, ঢিলা।",
   ae: "a (bad): মুখ বেশি খোলা, “অ্যা”। e (bed): মুখ কম খোলা, “এ”।",
   lr: "l: জিভের ডগা ওপরের দাঁতের পেছনে ছুঁয়ে। r: জিভ কোথাও ছোঁয় না, পেছনে গুটানো।",
+  uu: "oo (pool): লম্বা, ঠোঁট গোল। u (pull): ছোট, ঢিলা ঠোঁট।",
+  ao: "o (cot): মুখ গোল করে খোলা। u (cut): মুখ আধখোলা, ঢিলা “আ”।",
+  ar: "ar (heart): লম্বা “আ”, ব্রিটিশে r উচ্চারিত হয় না। a (hat): ছোট “অ্যা”।",
+  ng: "ng (sing): জিভের পেছন তালুতে, “ঙ”; শেষে g শোনাবেন না। n (sin): জিভের ডগা দাঁতের পেছনে।",
+  ch: "ch (chip): “চ” কিন্তু বাতাসসহ। sh (ship): টানা “শ”, থামে না।",
+  final: "শব্দের শেষ ব্যঞ্জন স্পষ্ট বলুন: bag আর back আলাদা। বাংলায় শেষ ধ্বনি প্রায়ই গিলে ফেলি।",
 };
 
 type PairRow = [contrast: string, a: string, b: string, tip: keyof typeof tips];
@@ -158,6 +164,14 @@ const pairRows: PairRow[] = [
   ["ee / i", "sheep", "ship", "ie"], ["ee / i", "leave", "live", "ie"], ["ee / i", "seat", "sit", "ie"],
   ["a / e", "bad", "bed", "ae"], ["a / e", "man", "men", "ae"], ["a / e", "sat", "set", "ae"],
   ["l / r", "light", "right", "lr"], ["l / r", "collect", "correct", "lr"],
+  ["l / r", "glass", "grass", "lr"], ["l / r", "fly", "fry", "lr"],
+  ["oo / u", "pool", "pull", "uu"], ["oo / u", "fool", "full", "uu"], ["oo / u", "Luke", "look", "uu"],
+  ["o / u", "cot", "cut", "ao"], ["o / u", "shot", "shut", "ao"], ["o / u", "lock", "luck", "ao"],
+  ["ar / a", "heart", "hat", "ar"], ["ar / a", "cart", "cat", "ar"], ["ar / a", "march", "match", "ar"],
+  ["ng / n", "sing", "sin", "ng"], ["ng / n", "thing", "thin", "ng"], ["ng / n", "rang", "ran", "ng"],
+  ["ch / sh", "chip", "ship", "ch"], ["ch / sh", "cheap", "sheep", "ch"], ["ch / sh", "watch", "wash", "ch"],
+  ["final g / k", "bag", "back", "final"], ["final d / t", "bed", "bet", "final"], ["final v / f", "leave", "leaf", "final"],
+  ["v / w", "vest", "west", "vw"], ["s / sh", "sell", "shell", "ssh"], ["ee / i", "feel", "fill", "ie"],
 ];
 
 export const moreSoundPairs: SoundPair[] = pairRows.map(([contrast, a, b, tip], i) => ({ id: `sp${i + 1}`, contrast, a, b, bnTip: tips[tip] }));

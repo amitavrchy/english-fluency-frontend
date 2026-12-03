@@ -1,4 +1,6 @@
 import { moreGrammar, morePrompts, moreShadowing } from "./content-more";
+import { grammarLessons } from "./grammar";
+import { extraPrompts, extraShadowing } from "./speaking-extra";
 import type { GrammarTopicSummary, ShadowingSentence, SpeakingPrompt } from "../types";
 
 export { demoWords } from "./words";
@@ -12,7 +14,7 @@ const baseShadowing: ShadowingSentence[] = [
   { id: "s6", text: "Which gate does the flight to Toronto leave from?", bnTranslation: "টরন্টোর ফ্লাইট কোন গেট থেকে ছাড়বে?", ipa: null, audioUrl: "", durationMs: 2900, level: "B1", topic: "Travel" },
 ];
 
-export const demoShadowing: ShadowingSentence[] = [...baseShadowing, ...moreShadowing];
+export const demoShadowing: ShadowingSentence[] = [...baseShadowing, ...moreShadowing, ...extraShadowing];
 
 const basePrompts: SpeakingPrompt[] = [
   { id: "pr1", prompt: "Tell me about your biggest strength, with one example.", bnPrompt: "আপনার সবচেয়ে বড় গুণ কী? একটা উদাহরণ দিন।", topic: "Interview", level: "B1", prepSeconds: 15, speakSeconds: 60, usefulPhrases: [{ en: "One thing I'm good at is…" }, { en: "For example, last year…" }, { en: "Because of that…", bn: "এর ফলে…" }] },
@@ -21,7 +23,7 @@ const basePrompts: SpeakingPrompt[] = [
   { id: "pr4", prompt: "Introduce yourself to a new team at work.", bnPrompt: "নতুন টিমের কাছে নিজের পরিচয় দিন।", topic: "Office", level: "A2", prepSeconds: 15, speakSeconds: 40, usefulPhrases: [{ en: "Hi everyone, I'm…" }, { en: "I'll be working on…" }, { en: "Feel free to…" }] },
 ];
 
-export const demoPrompts: SpeakingPrompt[] = [...basePrompts, ...morePrompts];
+export const demoPrompts: SpeakingPrompt[] = [...basePrompts, ...morePrompts, ...extraPrompts];
 
 const baseGrammar: GrammarTopicSummary[] = [
   { id: "g1", slug: "present-simple-vs-continuous", title: "I work vs I am working", bnTitle: "সাধারণ বর্তমান বনাম চলমান বর্তমান", level: "A2" },
@@ -34,4 +36,10 @@ const baseGrammar: GrammarTopicSummary[] = [
   { id: "g8", slug: "reported-speech", title: "He said that…", bnTitle: "পরোক্ষ উক্তি", level: "B2" },
 ];
 
-export const demoGrammar: GrammarTopicSummary[] = [...baseGrammar, ...moreGrammar];
+const listed = [...baseGrammar, ...moreGrammar];
+const lessonTopics: GrammarTopicSummary[] = grammarLessons
+  .filter((item) => !listed.some((topic) => topic.slug === item.slug))
+  .map((item, i) => ({ id: `gl${i + 1}`, slug: item.slug, title: item.title, bnTitle: item.bnTitle, level: item.level }));
+
+export const demoGrammar: GrammarTopicSummary[] = [...listed, ...lessonTopics];
+export { grammarLessons };

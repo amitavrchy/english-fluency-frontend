@@ -46,3 +46,27 @@ describe("story library", () => {
     }
   });
 });
+
+describe("story library enrichment", () => {
+  it("only enriches words that exist, with the word inside its example", async () => {
+    const { libraryEnrichMissing } = await import("@/lib/api/demo/library");
+    expect(libraryEnrichMissing).toEqual([]);
+    for (const word of libraryWords.filter((item) => item.examples?.length)) {
+      const example = word.examples![0];
+      expect(example.en.toLowerCase(), word.id).toContain(example.answer.toLowerCase());
+    }
+  });
+});
+
+describe("everyday words", () => {
+  it("adds A1–B1 words with examples that contain the word", async () => {
+    const { basicWords } = await import("@/lib/api/demo/basic-words");
+    const list = basicWords(new Set([...demoWords, ...libraryWords].map((word) => word.lemma.toLowerCase())));
+    expect(list.length).toBeGreaterThan(80);
+    const ids = new Set([...demoWords, ...libraryWords].map((word) => word.id));
+    for (const word of list) {
+      expect(ids.has(word.id), word.id).toBe(false);
+      expect(word.examples![0].en.toLowerCase(), word.id).toContain(word.examples![0].answer.toLowerCase());
+    }
+  });
+});

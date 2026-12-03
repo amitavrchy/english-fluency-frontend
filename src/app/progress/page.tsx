@@ -1,5 +1,9 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
+import { CEFR_LEVELS } from "@/features/levels";
+import { listAllWords, listGrammarTopics, listRehearsals, listStories } from "@/lib/api/endpoints";
+
 import { PageHeader } from "@/components/page-header";
 import { LoadingBlock } from "@/components/query-state";
 import { addDays, currentStreak, dayKey, toBanglaDigits } from "@/lib/learner/logic";
@@ -45,12 +49,14 @@ export default function ProgressPage() {
         </p>
       </section>
 
-      <dl className="mb-12 grid grid-cols-2 gap-x-6 gap-y-6 border-y border-mist py-6 sm:grid-cols-4">
+      <dl className="mb-12 grid grid-cols-2 gap-x-6 gap-y-6 border-y border-mist py-6 sm:grid-cols-3">
         {[
           { label: "Minutes practised", value: totalMinutes },
           { label: "Practice calls", value: rehearsals },
           { label: "Words saved", value: saved.length },
           { label: "Words remembered", value: remembered },
+          { label: "Stories finished", value: Object.values(state.stories).filter((story) => story.finished).length },
+          { label: "Grammar lessons", value: Object.keys(state.grammar ?? {}).length },
         ].map((item) => (
           <div key={item.label}>
             <dt className="text-sm text-ink-soft">{item.label}</dt>
@@ -58,6 +64,8 @@ export default function ProgressPage() {
           </div>
         ))}
       </dl>
+
+      <LevelBreakdown />
 
       <section aria-labelledby="calendar" className="mb-12">
         <h2 id="calendar" className="text-h2">Last 12 weeks</h2>
@@ -117,5 +125,67 @@ export default function ProgressPage() {
         </button>
       </section>
     </div>
+  );
+}
+
+/** How far the learner has gone at each CEFR level, across every feature. */
+function LevelBreakdown() {
+  const state = useLearner();
+  const words = useQuery({ queryKey: ["all-words"], queryFn: listAllWords });
+  const stories = useQuery({ queryKey: ["stories"], queryFn: () => listStories() });
+  const grammar = useQuery({ queryKey: ["grammar-topics", undefined], queryFn: () => listGrammarTopics({}) });
+  const calls = useQuery({ queryKey: ["rehearsals"], queryFn: () => listRehearsals() });
+  if (!words.data || !stories.data || !grammar.data || !calls.data) return null;
+
+  const rows = CEFR_LEVELS.map((level) => {
+    const w = words.data.filter((word) => word.level === level);
+    const s = stories.data.filter((story) => story.level === level);
+    const g = grammar.data.items.filter((topic) => topic.level === level);
+    const c = calls.data.filter((call) => (call.level ?? "B1") === level);
+    return {
+      level,
+      cells: [
+        { done: w.filter((word) => state.saved[word.id]).length, total: w.length },
+        { done: s.filter((story) => state.stories[story.id]?.finished).length, total: s.length },
+        { done: g.filter((topic) => state.grammar?.[topic.slug]).length, total: g.length },
+        { done: c.filter((call) => state.rehearsals[call.id]).length, total: c.length },
+      ],
+    };
+  });
+
+  return (
+    <section aria-labelledby="by-level" className="mb-12">
+      <h2 id="by-level" className="text-h2">By level</h2>
+      <p className="mb-4 text-ink-soft">What you have covered at each level, out of what the app offers.</p>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[32rem] text-left">
+          <thead>
+            <tr className="border-b border-mist text-sm text-ink-soft">
+              <th className="py-2 pr-4 font-semibold">Level</th>
+              <th className="py-2 pr-4 font-semibold">Words added</th>
+              <th className="py-2 pr-4 font-semibold">Stories read</th>
+              <th className="py-2 pr-4 font-semibold">Grammar</th>
+              <th className="py-2 font-semibold">Practice calls</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.level} className="border-b border-mist">
+                <th scope="row" className="py-3 pr-4 text-h3">{row.level}</th>
+                {row.cells.map((cell, i) => (
+                  <td key={i} className="py-3 pr-4 tabular-nums">
+                    <span className="font-semibold">{cell.done}</span>
+                    <span className="text-ink-soft">/{cell.total.toLocaleString("en")}</span>
+                    <span className="mt-1 block h-1.5 w-20 overflow-hidden rounded-full bg-mist" aria-hidden>
+                      <span className="block h-full rounded-full bg-leaf" style={{ width: `${cell.total ? (cell.done / cell.total) * 100 : 0}%` }} />
+                    </span>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }

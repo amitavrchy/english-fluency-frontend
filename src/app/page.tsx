@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Check, Headphones, PencilLine, PhoneCall, MessageSquareQuote, Mic, BookOpen } from "lucide-react";
+import { BookOpen, BookOpenText, Check, GraduationCap, Headphones, MessageSquareQuote, Mic, PencilLine, PhoneCall } from "lucide-react";
 import Link from "next/link";
 import { ErrorBlock, LoadingBlock } from "@/components/query-state";
 import { MissionPicker } from "@/features/mission-picker";
@@ -18,6 +18,8 @@ const stepIcons: Record<StepKind, typeof Check> = {
   shadow: Headphones,
   words: BookOpen,
   prompt: Mic,
+  grammar: GraduationCap,
+  story: BookOpenText,
 };
 
 const formatDate = (key: string) =>

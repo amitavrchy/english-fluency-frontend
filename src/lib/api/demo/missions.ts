@@ -1,6 +1,7 @@
 import type { Mission } from "../types";
+import { extraMissions } from "./missions-extra";
 
-export const demoMissions: Mission[] = [
+const baseMissions: Mission[] = [
   {
     id: "job-interview",
     wordIds: ["w-strength", "w-weakness", "w-experience", "w-achieve", "w-reliable", "w-colleague", "w-opportunity", "w-confident", "w-salary", "w-responsible", "w-qualification", "w-background", "w-motivated", "w-organised", "w-handle", "w-pressure", "w-initiative", "w-improve", "w-candidate", "w-teamwork", "w-flexible", "w-punctual"],
@@ -151,3 +152,5 @@ export const demoMissions: Mission[] = [
     ],
   },
 ];
+
+export const demoMissions: Mission[] = [...baseMissions, ...extraMissions];

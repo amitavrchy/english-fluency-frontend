@@ -37,6 +37,8 @@ export interface LearnerState {
   proToken: string | null;
   /** Level chosen in the A1–C2 filter; shared by every page. Null shows all levels. */
   levelFilter: CefrLevel | null;
+  /** Grammar lessons checked, by slug. */
+  grammar: Record<string, { score: number; total: number }>;
 }
 
 const KEY = "bolo.learner.v1";
@@ -57,6 +59,7 @@ export const initialState: LearnerState = {
   usedIt: {},
   proToken: null,
   levelFilter: null,
+  grammar: {},
 };
 
 let state: LearnerState = initialState;
@@ -229,6 +232,9 @@ export const learner = {
   },
   logSessionMinutes(minutes: number) {
     if (minutes > 0) update((current) => bump(current, { minutes }));
+  },
+  finishGrammar(slug: string, score: number, total: number) {
+    update((current) => bump({ ...current, grammar: { ...current.grammar, [slug]: { score, total } } }, { steps: 1, minutes: 3 }));
   },
   setLevelFilter(level: CefrLevel | null) {
     update((current) => ({ ...current, levelFilter: level }));

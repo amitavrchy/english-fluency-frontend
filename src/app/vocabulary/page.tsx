@@ -5,7 +5,7 @@ import { AudioLines, BookOpenText, Ear, Gauge } from "lucide-react";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
 import { LoadingBlock } from "@/components/query-state";
-import { listAllWords, listMissions } from "@/lib/api/endpoints";
+import { listAllWords, listMissions, listStorySeries } from "@/lib/api/endpoints";
 import { addDays, dayKey, isDue, reviewsBeforeDeadline, toBanglaDigits } from "@/lib/learner/logic";
 import { learner, useHydrated, useLearner } from "@/lib/learner/store";
 import { newWordLimit } from "@/lib/vocab/session";
@@ -28,6 +28,7 @@ export default function VocabularyPage() {
       <TodayPanel />
       <MissionWords />
       <LevelPacks />
+      <TopicPacks />
       <Tools />
       <BrowseWords />
     </div>
@@ -226,6 +227,63 @@ function LevelPacks() {
             </button>
           </li>
         ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Story-library words grouped by series topic, twenty at a time. */
+function TopicPacks() {
+  const state = useLearner();
+  const words = useQuery({ queryKey: ["all-words"], queryFn: listAllWords });
+  const series = useQuery({ queryKey: ["story-series"], queryFn: () => listStorySeries() });
+  if (!words.data || !series.data) return null;
+  const bySeries = new Map<string, typeof words.data>();
+  for (const word of words.data) {
+    const storyId = word.context?.storyId;
+    if (!storyId) continue;
+    const seriesId = storyId.replace(/-\d+$/, "");
+    bySeries.set(seriesId, [...(bySeries.get(seriesId) ?? []), word]);
+  }
+
+  return (
+    <section aria-labelledby="topics" className="mb-12">
+      <h2 id="topics" className="text-h2">Learn by topic</h2>
+      <p className="mb-4 text-ink-soft">Each topic is a story series. Add its words, then read the stories to meet them in context.</p>
+      <ul className="divide-y divide-mist border-y border-mist">
+        {series.data.map((item) => {
+          const list = bySeries.get(item.id) ?? [];
+          const added = list.filter((word) => state.saved[word.id]).length;
+          const next = list.filter((word) => !state.saved[word.id]).slice(0, PACK);
+          return (
+            <li key={item.id} className="flex flex-wrap items-center gap-3 py-3">
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">
+                  {item.bnTitle} <span lang="en" className="font-normal text-ink-soft">{item.title}</span>
+                </p>
+                <p className="text-sm text-ink-soft">
+                  {item.level}, {item.theme}, {added}/{list.length} added
+                </p>
+              </div>
+              <Link href={`/stories/${item.storyIds[0]}`} className="text-sm font-semibold underline underline-offset-2">
+                Read
+              </Link>
+              <button
+                type="button"
+                disabled={next.length === 0}
+                onClick={() =>
+                  learner.saveMany(
+                    next.map((word) => ({ id: word.id, lemma: word.lemma, bn: word.meanings[0]?.bnMeaning ?? "" })),
+                    "story",
+                  )
+                }
+                className="btn btn-quiet min-h-10"
+              >
+                {next.length === 0 ? "All added" : `Add ${next.length}`}
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
