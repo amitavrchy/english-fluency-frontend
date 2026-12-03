@@ -1,6 +1,7 @@
 import type { CefrLevel, MissionId, Phrase } from "../types";
 import { advancedPhrases } from "./phrases-advanced";
 import { extraPhrases } from "./phrases-extra";
+import { missionPhrases } from "./phrases-missions";
 import { morePhrases } from "./phrases-more";
 
 const basePhrases: Phrase[] = [
@@ -243,7 +244,7 @@ const alsoFor: Record<string, MissionId[]> = {
   "px-confirm-booking": ["settle-abroad"],
 };
 
-export const demoPhrases: Phrase[] = [...basePhrases, ...morePhrases, ...advancedPhrases, ...extraPhrases].map((phrase) => ({
+export const demoPhrases: Phrase[] = [...basePhrases, ...morePhrases, ...advancedPhrases, ...extraPhrases, ...missionPhrases].map((phrase) => ({
   ...phrase,
   missionIds: [...phrase.missionIds, ...(alsoFor[phrase.id] ?? [])],
   level: phraseLevel(phrase),

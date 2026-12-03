@@ -129,7 +129,15 @@ export type MissionId =
   | "ielts-writing"
   | "lead-meetings"
   | "public-speaking"
-  | "settle-abroad";
+  | "settle-abroad"
+  | "airport-travel"
+  | "freelance-work"
+  | "remote-job"
+  | "sales-pitch"
+  | "university-life"
+  | "care-work"
+  | "social-events"
+  | "police-legal";
 
 export type StepKind = "phrases" | "rehearse" | "fixes" | "shadow" | "words" | "prompt" | "grammar" | "story";
 

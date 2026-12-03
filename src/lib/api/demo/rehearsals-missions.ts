@@ -1,0 +1,206 @@
+import type { CefrLevel, Rehearsal } from "../types";
+import { r } from "./rehearsals-more";
+
+const at = (level: CefrLevel, rehearsal: Rehearsal): Rehearsal => ({ ...rehearsal, level });
+
+/** Practice calls for the newer missions: travel, freelancing, remote work, sales, university, care work, social life, police. */
+export const missionRehearsals: Rehearsal[] = [
+  // Airport and travel
+  at("A2", r("airport-checkin", "airport-travel", "Airport check-in", "বিমানবন্দরে চেক-ইন", ["Agent", "Airline staff"], 4, [
+    ["t", "Good morning. Passport and ticket, please.", "শুভ সকাল। পাসপোর্ট আর টিকিট দিন।"],
+    ["y", "Here you are. I'm flying to London.", "Here you are.|I'm flying to…", 10],
+    ["t", "How many bags are you checking in?", "কয়টা ব্যাগ চেক-ইন করবেন?"],
+    ["y", "Just one, and this small bag is hand luggage.", "Just one…|…is hand luggage", 12],
+    ["t", "Would you like a window or an aisle seat?", "জানালার পাশে না আইলের পাশে বসবেন?"],
+    ["y", "A window seat, please. What time does boarding start?", "A window seat, please.|What time does…?", 15],
+  ])),
+  at("B1", r("lost-luggage", "airport-travel", "Lost luggage desk", "হারানো ব্যাগের কাউন্টার", ["Ms. Kelly", "Baggage services"], 5, [
+    ["t", "How can I help you?", "কীভাবে সাহায্য করতে পারি?"],
+    ["y", "My suitcase didn't arrive on the flight from Dubai.", "My suitcase didn't arrive…|on the flight from…", 15],
+    ["t", "Can you describe the bag?", "ব্যাগটার বর্ণনা দেবেন?"],
+    ["y", "It's a large black suitcase with a red ribbon on the handle.", "It's a…suitcase with…", 15],
+    ["t", "We'll deliver it to your address within 48 hours.", "৪৮ ঘণ্টার মধ্যে আপনার ঠিকানায় পৌঁছে দেব।"],
+    ["y", "Thank you. Can I claim for essentials I need to buy meanwhile?", "Can I claim for…?|in the meantime", 20],
+  ])),
+  at("B2", r("flight-cancelled", "airport-travel", "Cancelled flight", "ফ্লাইট বাতিল", ["Mr. Ortiz", "Airline supervisor"], 5, [
+    ["t", "I'm sorry, your flight has been cancelled due to the storm.", "দুঃখিত, ঝড়ের কারণে ফ্লাইট বাতিল হয়েছে।"],
+    ["y", "I understand, but I have a job interview tomorrow. What are my options?", "I understand, but…|What are my options?", 20],
+    ["t", "The next flight with seats is tomorrow evening.", "পরের খালি ফ্লাইট কাল সন্ধ্যায়।"],
+    ["y", "Is there any chance of a seat on a partner airline tonight?", "Is there any chance of…?", 15],
+    ["t", "Let me check. There's one seat via Doha, arriving at 9 am.", "দেখছি। দোহা হয়ে একটা সিট আছে, সকাল নয়টায় পৌঁছাবে।"],
+    ["y", "That works. Could you also arrange a meal voucher while I wait?", "That works.|Could you also arrange…?", 15],
+  ])),
+  // Freelance work
+  at("B1", r("freelance-discovery", "freelance-work", "First call with a new client", "নতুন ক্লায়েন্টের সাথে প্রথম কল", ["Mark", "Client in Canada"], 5, [
+    ["t", "Thanks for jumping on a call. Tell me a bit about your work.", "কলে আসার জন্য ধন্যবাদ। আপনার কাজ সম্পর্কে একটু বলুন।"],
+    ["y", "I'm a web designer with five years of experience, mostly with small businesses.", "I'm a…with…years of experience|mostly with…", 25],
+    ["t", "We need a new website for our bakery. Where would you start?", "আমাদের বেকারির জন্য নতুন ওয়েবসাইট চাই। কোথা থেকে শুরু করবেন?"],
+    ["y", "First, I'd like to understand your customers and what you want the site to do.", "First, I'd like to understand…", 25],
+    ["t", "Mostly online orders and opening hours.", "মূলত অনলাইন অর্ডার আর খোলার সময়।"],
+    ["y", "Great. I'll send you a proposal with a timeline and price by Thursday.", "I'll send you a proposal with…by…", 15],
+  ])),
+  at("B2", r("freelance-feedback", "freelance-work", "Client unhappy with the design", "ক্লায়েন্ট ডিজাইনে অখুশি", ["Julia", "Client in Germany"], 5, [
+    ["t", "Honestly, I don't love the first draft. It feels too plain.", "সত্যি বলতে, প্রথম খসড়াটা ভালো লাগেনি। খুব সাদামাটা।"],
+    ["y", "Thanks for being honest. Could you show me a site whose style you like?", "Thanks for being honest.|Could you show me…?", 20],
+    ["t", "Something bolder, with more colour, like this one.", "আরও সাহসী, আরও রঙিন, এটার মতো।"],
+    ["y", "That helps a lot. I'll explore a bolder palette and send two options by Monday.", "That helps a lot.|I'll explore…and send…", 20],
+    ["t", "Will this cost extra?", "এতে কি বাড়তি খরচ হবে?"],
+    ["y", "No, this is within the two rounds of revisions we agreed.", "No, this is within…we agreed", 15],
+  ])),
+  at("C1", r("freelance-dispute", "freelance-work", "Client refuses to pay", "ক্লায়েন্ট টাকা দিতে চায় না", ["Derek", "Client in the US"], 6, [
+    ["t", "We've decided not to use the logo, so we won't be paying the final invoice.", "লোগো ব্যবহার করব না ঠিক করেছি, তাই শেষ বিল দেব না।"],
+    ["y", "I'm sorry it didn't work out, but the contract covers the work delivered, not whether it's used.", "I'm sorry…, but the contract covers…", 25],
+    ["t", "We never approved the final version.", "আমরা কখনো চূড়ান্ত সংস্করণ অনুমোদন করিনি।"],
+    ["y", "You approved it by email on the 12th; I can forward that message.", "You approved it…on…|I can forward…", 20],
+    ["t", "Fine, but we can only pay half.", "ঠিক আছে, তবে অর্ধেক দিতে পারব।"],
+    ["y", "I'd accept 80% if it's paid this week; otherwise I'll raise a dispute through the platform.", "I'd accept…if…;|otherwise I'll…", 25],
+  ])),
+  // Remote job
+  at("B1", r("remote-interview", "remote-job", "Remote job video interview", "রিমোট চাকরির ভিডিও ইন্টারভিউ", ["Priya", "Engineering manager"], 6, [
+    ["t", "Can you hear me OK? Great. Have you worked remotely before?", "শুনতে পাচ্ছেন? ভালো। আগে কি রিমোট কাজ করেছেন?"],
+    ["y", "Yes, for two years with a team in Singapore, across three time zones.", "Yes, for…with a team in…", 20],
+    ["t", "How do you stay productive without an office?", "অফিস ছাড়া কীভাবে কাজে মন রাখেন?"],
+    ["y", "I keep fixed hours, plan my day each morning and share progress in writing.", "I keep…|I plan…|I share…", 25],
+    ["t", "How would you handle a 10 pm meeting for us?", "রাত দশটার মিটিং হলে কী করবেন?"],
+    ["y", "I'm happy to overlap a few hours, and I'd suggest rotating late meetings fairly.", "I'm happy to overlap…|I'd suggest…", 20],
+  ])),
+  at("B2", r("remote-async", "remote-job", "Clarifying a task over video", "ভিডিও কলে কাজ বুঝে নেওয়া", ["Ben", "Product manager"], 5, [
+    ["t", "So, the ticket says 'improve onboarding'. Any questions?", "টিকিটে লেখা 'অনবোর্ডিং উন্নত করো'। কোনো প্রশ্ন?"],
+    ["y", "Yes. What does success look like? Fewer drop-offs, or faster sign-ups?", "What does success look like?|…or…?", 20],
+    ["t", "Fewer drop-offs, mainly at the payment step.", "মূলত পেমেন্ট ধাপে ঝরে পড়া কমানো।"],
+    ["y", "Got it. Do we have data on where exactly users leave?", "Got it.|Do we have data on…?", 15],
+    ["t", "I'll share the dashboard. Can you propose something by Wednesday?", "ড্যাশবোর্ড শেয়ার করছি। বুধবারের মধ্যে প্রস্তাব দিতে পারবেন?"],
+    ["y", "Yes. I'll post a short written proposal in the channel by Wednesday noon.", "I'll post…by…", 15],
+  ])),
+  at("C1", r("remote-performance", "remote-job", "Remote performance check-in", "রিমোট কাজের মূল্যায়ন", ["Hannah", "Team lead"], 6, [
+    ["t", "Your work is great, but people say you're hard to reach during the day.", "আপনার কাজ চমৎকার, কিন্তু সবাই বলছে দিনে আপনাকে পাওয়া কঠিন।"],
+    ["y", "That's useful to hear. I've been blocking long focus periods, which may be the cause.", "That's useful to hear.|…which may be the cause", 25],
+    ["t", "How could we fix that?", "কীভাবে সমাধান করা যায়?"],
+    ["y", "I could set two fixed hours of availability and show my focus time on the calendar.", "I could…and…", 25],
+    ["t", "That sounds reasonable. Anything you need from me?", "যুক্তিসংগত মনে হচ্ছে। আমার কাছ থেকে কিছু লাগবে?"],
+    ["y", "Clearer priorities each Monday would help me choose what to focus on.", "…would help me…", 15],
+  ])),
+  // Sales pitch
+  at("B1", r("shop-sales", "sales-pitch", "Helping a customer choose", "ক্রেতাকে পণ্য বাছতে সাহায্য", ["Customer", "Shopper"], 4, [
+    ["t", "I'm looking for a laptop for my son. He's starting university.", "ছেলের জন্য ল্যাপটপ খুঁজছি। ও বিশ্ববিদ্যালয়ে ভর্তি হচ্ছে।"],
+    ["y", "Great. What will he mainly use it for, and what's your budget?", "What will he mainly use it for…?|What's your budget?", 15],
+    ["t", "Mostly studying, maybe some design. Around 70,000 taka.", "মূলত পড়াশোনা, হয়তো কিছু ডিজাইন। সত্তর হাজারের মতো।"],
+    ["y", "This model fits well: it's light, has a long battery and enough power for design.", "This model fits well:…", 20],
+    ["t", "Does it come with a warranty?", "ওয়ারেন্টি আছে?"],
+    ["y", "Yes, two years, and we offer free setup today.", "Yes,…and we offer…", 12],
+  ])),
+  at("B2", r("b2b-pitch", "sales-pitch", "Pitching to a business", "ব্যবসায়ী ক্রেতার কাছে পিচ", ["Mr. Hossain", "Restaurant owner"], 6, [
+    ["t", "You've got five minutes. Why should I switch suppliers?", "পাঁচ মিনিট সময় দিলাম। সরবরাহকারী কেন বদলাব?"],
+    ["y", "Because we deliver vegetables the same morning they're harvested, at prices 10% lower.", "Because we…|at prices…", 25],
+    ["t", "Everyone says that. What's different?", "সবাই তা-ই বলে। আলাদা কী?"],
+    ["y", "We guarantee it: if anything's not fresh, we replace it within two hours, free.", "We guarantee it:…", 20],
+    ["t", "I'm locked into a contract until March.", "মার্চ পর্যন্ত আমার চুক্তি আছে।"],
+    ["y", "Then let's start small: a one-week free trial alongside your current supplier.", "Then let's start small:…", 20],
+  ])),
+  at("C1", r("objection-handling", "sales-pitch", "Handling a price objection", "দামের আপত্তি সামলানো", ["Ms. Ahmed", "Procurement head"], 6, [
+    ["t", "Your software is good, but it's twice the price of the competitor.", "আপনার সফটওয়্যার ভালো, কিন্তু প্রতিদ্বন্দ্বীর দ্বিগুণ দাম।"],
+    ["y", "That's fair. Can I ask what the competitor includes for that price?", "That's fair.|Can I ask what…includes?", 20],
+    ["t", "The basic features, no training or support.", "মূল ফিচার, প্রশিক্ষণ বা সাপোর্ট নেই।"],
+    ["y", "Then the real comparison is total cost: our support typically saves clients two staff days a month.", "Then the real comparison is…", 25],
+    ["t", "Can you prove that?", "প্রমাণ করতে পারবেন?"],
+    ["y", "I'll connect you with two clients your size, and we can run a 30-day pilot with clear targets.", "I'll connect you with…|we can run…", 25],
+  ])),
+  // University life
+  at("B1", r("office-hours", "university-life", "Professor's office hours", "শিক্ষকের অফিস আওয়ার", ["Dr. Evans", "Lecturer"], 4, [
+    ["t", "Come in. What can I help you with?", "আসুন। কী সাহায্য লাগবে?"],
+    ["y", "I'm struggling with the statistics part of the assignment.", "I'm struggling with…", 15],
+    ["t", "Which part exactly?", "ঠিক কোন অংশে?"],
+    ["y", "I'm not sure which test to use for comparing two groups.", "I'm not sure which…to use for…", 15],
+    ["t", "Good question. Look at chapter four, and try a t-test first.", "ভালো প্রশ্ন। চতুর্থ অধ্যায় দেখুন, প্রথমে t-test চেষ্টা করুন।"],
+    ["y", "Thank you. Could I email you if I'm still stuck?", "Could I email you if…?", 10],
+  ])),
+  at("B2", r("group-project", "university-life", "Group project conflict", "গ্রুপ প্রজেক্টে সমস্যা", ["Liam", "Classmate"], 5, [
+    ["t", "Look, I've been busy. I'll do my part the night before.", "শোনো, ব্যস্ত ছিলাম। আগের রাতে আমার অংশ করে দেব।"],
+    ["y", "I get that you're busy, but the rest of us need your section to finish ours.", "I get that…, but…", 20],
+    ["t", "Fine. When do you need it?", "ঠিক আছে। কবে লাগবে?"],
+    ["y", "By Friday, so we have the weekend to put it together.", "By…, so we have…", 15],
+    ["t", "OK, but I might need help with the data.", "ঠিক আছে, তবে ডেটায় সাহায্য লাগতে পারে।"],
+    ["y", "Sure, let's meet on Wednesday for an hour and go through it together.", "Sure, let's meet…", 15],
+  ])),
+  at("C1", r("seminar-discussion", "university-life", "Seminar discussion", "সেমিনারে আলোচনা", ["Prof. Moore", "Seminar leader"], 6, [
+    ["t", "So, does globalisation reduce poverty? Rumana, what do you think?", "তাহলে, বিশ্বায়ন কি দারিদ্র্য কমায়? রুমানা, তোমার মত?"],
+    ["y", "I'd say it has, on aggregate, but the gains have been very unevenly distributed.", "I'd say…, but…", 30],
+    ["t", "Can you give an example?", "উদাহরণ দিতে পারো?"],
+    ["y", "Bangladesh's garment sector lifted millions, yet wages remain low and the work precarious.", "…lifted millions, yet…", 30],
+    ["t", "So is it a net positive?", "তাহলে মোট হিসেবে কি ইতিবাচক?"],
+    ["y", "Arguably yes, but only where labour rights keep pace with growth.", "Arguably yes, but only where…", 20],
+  ])),
+  // Care work
+  at("B1", r("care-interview", "care-work", "Care worker interview", "সেবাকর্মীর ইন্টারভিউ", ["Ms. Green", "Care home manager"], 5, [
+    ["t", "Why do you want to work in a care home?", "কেন কেয়ার হোমে কাজ করতে চান?"],
+    ["y", "I cared for my grandmother for three years, and I enjoy helping older people.", "I cared for…|and I enjoy…", 20],
+    ["t", "How would you handle a resident who refuses to eat?", "কোনো বাসিন্দা খেতে না চাইলে কী করবেন?"],
+    ["y", "I'd stay calm, ask gently what's wrong, offer something else, and tell the nurse.", "I'd stay calm,…and…", 25],
+    ["t", "Our shifts include nights and weekends. Is that OK?", "রাত আর সপ্তাহান্তেও শিফট আছে। চলবে?"],
+    ["y", "Yes, I'm flexible with shifts.", "Yes, I'm flexible…", 8],
+  ])),
+  at("B2", r("care-handover", "care-work", "Shift handover", "শিফট হস্তান্তর", ["Nurse Amy", "Senior nurse"], 5, [
+    ["t", "Before you go, anything I should know about Mr. Jones?", "যাওয়ার আগে, মি. জোন্সের ব্যাপারে কিছু জানার আছে?"],
+    ["y", "Yes, he was confused this afternoon and didn't drink much water.", "Yes, he was…and…", 20],
+    ["t", "Did you record his fluid intake?", "পানি খাওয়ার পরিমাণ লিখেছেন?"],
+    ["y", "Yes, it's on the chart: about 600 millilitres since breakfast.", "Yes, it's on the chart:…", 15],
+    ["t", "Anything else?", "আর কিছু?"],
+    ["y", "His daughter called and will visit at ten tomorrow.", "His…called and will…", 12],
+  ])),
+  at("C1", r("care-family", "care-work", "Speaking to a worried relative", "উদ্বিগ্ন আত্মীয়ের সাথে কথা", ["Mrs. Patel", "Resident's daughter"], 6, [
+    ["t", "Mum looks thinner every time I visit. Is anyone actually feeding her?", "প্রতিবার এসে দেখি মা আরও শুকিয়ে যাচ্ছে। কেউ কি সত্যিই খাওয়াচ্ছে?"],
+    ["y", "I understand your worry. She's eating less, and we've been tracking every meal.", "I understand your worry.|…and we've been tracking…", 25],
+    ["t", "So why isn't it working?", "তাহলে কাজ হচ্ছে না কেন?"],
+    ["y", "Her appetite has dropped, which is common with her condition; we've asked the GP to review her.", "…which is common with…;|we've asked…", 25],
+    ["t", "I want to be told about these things.", "এসব বিষয়ে আমাকে জানানো উচিত।"],
+    ["y", "You're right. I'll call you weekly with an update, starting this Friday.", "You're right.|I'll call you…", 15],
+  ])),
+  // Social events
+  at("A2", r("party-small-talk", "social-events", "Small talk at a party", "অনুষ্ঠানে হালকা আলাপ", ["Chloe", "Guest"], 4, [
+    ["t", "Hi! I don't think we've met. I'm Chloe.", "হাই! মনে হয় আমাদের আগে দেখা হয়নি। আমি ক্লো।"],
+    ["y", "Hi Chloe, I'm Sami. How do you know the host?", "Hi…, I'm…|How do you know…?", 12],
+    ["t", "We work together. And you?", "আমরা একসাথে কাজ করি। আপনি?"],
+    ["y", "We were at university together. This food is great, isn't it?", "We were…together.|…isn't it?", 15],
+    ["t", "The biryani is amazing. Did you try it?", "বিরিয়ানিটা অসাধারণ। খেয়েছেন?"],
+    ["y", "Not yet. Let's get some before it's gone!", "Not yet.|Let's…", 10],
+  ])),
+  at("B2", r("wedding-toast", "social-events", "Giving a wedding toast", "বিয়েতে অভিনন্দন বক্তৃতা", ["Guests", "Wedding guests"], 4, [
+    ["t", "(The host hands you the microphone.)", "(আয়োজক আপনার হাতে মাইক দিলেন।)"],
+    ["y", "Good evening, everyone. For those who don't know me, I'm Rafi, the groom's oldest friend…", "For those who don't know me, I'm…|I've known…since…", 45],
+    ["t", "(The guests laugh at your story.)", "(আপনার গল্পে অতিথিরা হাসলেন।)"],
+    ["y", "So please raise your glasses to Nadia and Sami: may your life be full of laughter.", "So please raise your glasses to…", 20],
+  ])),
+  at("C1", r("networking-event", "social-events", "Networking event", "নেটওয়ার্কিং অনুষ্ঠান", ["Daniel", "Industry leader"], 5, [
+    ["t", "So, what brings you here tonight?", "আজ রাতে এখানে কী মনে করে?"],
+    ["y", "I'm exploring opportunities in fintech, and I've followed your company's work for a while.", "I'm exploring…, and I've followed…", 25],
+    ["t", "Oh? What caught your attention?", "তাই? কী চোখে পড়ল?"],
+    ["y", "Your rural payments project; I worked on something similar in Bangladesh.", "Your…project;|I worked on something similar…", 20],
+    ["t", "Interesting. We're hiring next quarter.", "আকর্ষণীয়। আগামী প্রান্তিকে আমরা নিয়োগ দিচ্ছি।"],
+    ["y", "I'd love to stay in touch. Would it be OK to connect on LinkedIn?", "I'd love to stay in touch.|Would it be OK to…?", 15],
+  ])),
+  // Police and legal
+  at("B1", r("report-theft", "police-legal", "Reporting a stolen phone", "চুরি যাওয়া ফোনের অভিযোগ", ["Officer Smith", "Police officer"], 5, [
+    ["t", "What happened?", "কী হয়েছে?"],
+    ["y", "Someone took my phone from my bag on the bus about an hour ago.", "Someone took…from…|about…ago", 15],
+    ["t", "Did you see the person?", "লোকটাকে দেখেছেন?"],
+    ["y", "Not clearly. He was tall, wearing a grey hoodie.", "Not clearly.|He was…, wearing…", 15],
+    ["t", "I'll give you a crime reference number for your insurance.", "বিমার জন্য একটা অপরাধ রেফারেন্স নম্বর দিচ্ছি।"],
+    ["y", "Thank you. Can I also block the phone using this report?", "Can I also…using…?", 12],
+  ])),
+  at("B2", r("traffic-stop", "police-legal", "Stopped by traffic police", "ট্রাফিক পুলিশের থামানো", ["Officer Lee", "Traffic officer"], 4, [
+    ["t", "Do you know why I stopped you?", "জানেন কেন থামালাম?"],
+    ["y", "I'm not sure, officer. Was I going too fast?", "I'm not sure, officer.|Was I…?", 12],
+    ["t", "You were doing 60 in a 40 zone. Licence, please.", "৪০-এর জায়গায় ৬০-এ চালাচ্ছিলেন। লাইসেন্স দিন।"],
+    ["y", "Here it is. I'm sorry, I didn't see the sign. I'm new to the area.", "Here it is.|I'm sorry, I didn't…", 15],
+    ["t", "I'll issue a warning this time.", "এবার শুধু সতর্ক করছি।"],
+    ["y", "Thank you, officer. I'll be more careful.", "Thank you, officer.|I'll be more careful.", 8],
+  ])),
+  at("C1", r("lawyer-consult", "police-legal", "Consulting a lawyer", "আইনজীবীর পরামর্শ", ["Ms. Shah", "Employment lawyer"], 6, [
+    ["t", "Tell me what happened with your employer.", "আপনার নিয়োগকর্তার সাথে কী হয়েছে বলুন।"],
+    ["y", "I was dismissed without notice after I raised a safety concern.", "I was dismissed without…after I…", 20],
+    ["t", "Do you have that concern in writing?", "উদ্বেগটা কি লিখিত আছে?"],
+    ["y", "Yes, I emailed my manager on the 3rd, and I was let go a week later.", "Yes, I emailed…on…, and…", 20],
+    ["t", "That could amount to unfair dismissal. What outcome do you want?", "এটা অন্যায় বরখাস্ত হতে পারে। কী ফলাফল চান?"],
+    ["y", "Ideally compensation and a fair reference; I don't want to return.", "Ideally…;|I don't want to…", 20],
+  ])),
+];

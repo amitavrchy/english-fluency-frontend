@@ -149,6 +149,17 @@ const tips = {
   ng: "ng (sing): জিভের পেছন তালুতে, “ঙ”; শেষে g শোনাবেন না। n (sin): জিভের ডগা দাঁতের পেছনে।",
   ch: "ch (chip): “চ” কিন্তু বাতাসসহ। sh (ship): টানা “শ”, থামে না।",
   final: "শব্দের শেষ ব্যঞ্জন স্পষ্ট বলুন: bag আর back আলাদা। বাংলায় শেষ ধ্বনি প্রায়ই গিলে ফেলি।",
+  eei: "e (pen): ছোট “এ”। ai (pain): “এই”, শেষে জিভ ওপরে ওঠে।",
+  oou: "o (cost): ছোট গোল “অ”। ou (coast): “ওউ”, ঠোঁট গোল হতে হতে শেষ হয়।",
+  erar: "er (fur, bird): ঠোঁট ঢিলা, মাঝের “আ-অ”। ar (far): মুখ বড় করে খোলা লম্বা “আ”।",
+  sz: "শেষের s (price): শুধু বাতাস। z (prize): গলায় কম্পন, “জ়”।",
+  jy: "j (jet): “জ”। y (yet): “ইয়”, জিভ কোথাও ঠেকে না।",
+  h: "h: হালকা বাতাস ছাড়ুন (heat)। h না থাকলে সরাসরি স্বর (eat)। বাড়তি h বা h বাদ দেওয়া, দুটোই ভুল।",
+  pb: "p: ঠোঁট খুলে বাতাসের ঝাপটা, গলা চুপ। b: গলায় কম্পন, বাতাস কম।",
+  kg: "k: বাতাসের ঝাপটা, গলা চুপ। g: গলায় কম্পন।",
+  tdd: "t, d: জিভের ডগা দাঁতের পেছনের মাড়িতে, বাংলা “ট/ড”-এর মতো উল্টে নয়।",
+  chj: "ch (cheap): বাতাসসহ “চ”, গলা চুপ। j (jeep): গলায় কম্পন, “জ”।",
+  fv: "f: বাতাস, গলা চুপ। v: একই ঠোঁট-দাঁত, কিন্তু গলায় কম্পন।",
 };
 
 type PairRow = [contrast: string, a: string, b: string, tip: keyof typeof tips];
@@ -172,6 +183,17 @@ const pairRows: PairRow[] = [
   ["ch / sh", "chip", "ship", "ch"], ["ch / sh", "cheap", "sheep", "ch"], ["ch / sh", "watch", "wash", "ch"],
   ["final g / k", "bag", "back", "final"], ["final d / t", "bed", "bet", "final"], ["final v / f", "leave", "leaf", "final"],
   ["v / w", "vest", "west", "vw"], ["s / sh", "sell", "shell", "ssh"], ["ee / i", "feel", "fill", "ie"],
+  ["e / ai", "pen", "pain", "eei"], ["e / ai", "wet", "wait", "eei"], ["e / ai", "sell", "sail", "eei"],
+  ["o / ou", "cost", "coast", "oou"], ["o / ou", "not", "note", "oou"], ["o / ou", "rod", "road", "oou"],
+  ["er / ar", "fur", "far", "erar"], ["er / ar", "heard", "hard", "erar"], ["er / ar", "firm", "farm", "erar"],
+  ["s / z", "price", "prize", "sz"], ["s / z", "bus", "buzz", "sz"], ["s / z", "place", "plays", "sz"],
+  ["j / y", "jet", "yet", "jy"], ["j / y", "jam", "yam", "jy"], ["j / y", "joke", "yolk", "jy"],
+  ["h / no h", "heat", "eat", "h"], ["h / no h", "hair", "air", "h"], ["h / no h", "hold", "old", "h"],
+  ["p / b", "pack", "back", "pb"], ["p / b", "pin", "bin", "pb"], ["p / b", "cap", "cab", "pb"],
+  ["k / g", "coat", "goat", "kg"], ["k / g", "cold", "gold", "kg"], ["k / g", "back", "bag", "kg"],
+  ["t / d", "try", "dry", "tdd"], ["t / d", "town", "down", "tdd"], ["t / d", "write", "ride", "tdd"],
+  ["ch / j", "cheap", "jeep", "chj"], ["ch / j", "choke", "joke", "chj"], ["ch / j", "rich", "ridge", "chj"],
+  ["f / v", "fan", "van", "fv"], ["f / v", "fine", "vine", "fv"], ["f / v", "safe", "save", "fv"],
 ];
 
 export const moreSoundPairs: SoundPair[] = pairRows.map(([contrast, a, b, tip], i) => ({ id: `sp${i + 1}`, contrast, a, b, bnTip: tips[tip] }));
