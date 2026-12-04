@@ -28,7 +28,7 @@ export function MissionPicker({ initial }: { initial?: MissionId }) {
         event.preventDefault();
         if (!picked) return;
         learner.setMission(picked, date < today ? today : date);
-        router.push("/");
+        router.push("/today");
       }}
     >
       <fieldset>

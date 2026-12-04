@@ -332,7 +332,7 @@ function AfterCall({
         <button type="button" onClick={onAgain} className="btn bg-paper/12 text-inherit dark:bg-mist/60">
           Call again
         </button>
-        <Link href="/" className="btn bg-paper/12 text-inherit dark:bg-mist/60">
+        <Link href="/today" className="btn bg-paper/12 text-inherit dark:bg-mist/60">
           Back to today
         </Link>
       </div>

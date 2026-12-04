@@ -69,6 +69,20 @@ spread over the days left.
 - Audio: curated `audioUrl` when present, otherwise the browser's built-in speech voice (local, no service).
   Recordings stay on the device as blob URLs.
 
+## Content, database and admin panel
+
+- **Landing page:** `/` explains the product. The learner's daily plan lives at `/today`.
+- **Built-in content:** `src/lib/api/demo` holds 4,000+ words, 400+ stories, missions, phrases, practice calls, fixes,
+  sound pairs, grammar lessons, shadowing lines and prompts. `NEXT_PUBLIC_DEMO_CONTENT` (default `true`) serves it
+  without a backend.
+- **Database seed:** `npm run content:export` writes all of it as JSON into
+  `../english-fluency-backend/prisma/seed-data/content/`. There, run `npm run db:deploy && npm run db:seed`.
+- **Reading from the backend:** set `NEXT_PUBLIC_DEMO_CONTENT=false` and `NEXT_PUBLIC_API_URL`. The app then reads `/life/*` from the API.
+- **Admin panel (`/admin`):**
+  - Covers every content type: list, search, level and status filters, structured forms (or raw JSON), create, edit and delete.
+  - Sign in with the backend's `ADMIN_API_KEY`. The key is kept only for the browser tab's session.
+  - Edits reach learners when the app reads from the backend.
+
 ## Design
 
 Ink indigo on cool paper, marigold for the mission, leaf for done, red pen only for corrections.
