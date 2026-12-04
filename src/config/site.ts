@@ -23,7 +23,7 @@ export interface NavItem {
 
 /** Bottom bar on phones, top of the rail on desktop. */
 export const primaryNav: NavItem[] = [
-  { href: "/", label: "Today", bn: "আজ" },
+  { href: "/today", label: "Today", bn: "আজ" },
   { href: "/say", label: "Say it", bn: "বলতে চাই" },
   { href: "/stories", label: "Stories", bn: "গল্পে শব্দ" },
   { href: "/vocabulary", label: "Words", bn: "শব্দ" },

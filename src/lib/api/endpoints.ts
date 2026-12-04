@@ -72,7 +72,7 @@ export const listGrammarTopics = (params: { level?: CefrLevel } = {}) =>
 
 /** A full grammar lesson; null when the topic has no lesson yet. */
 export const getGrammarLesson = async (slug: string) => {
-  if (!siteConfig.demoContent) return apiGet<GrammarLesson>(`/grammar/topics/${slug}`);
+  if (!siteConfig.demoContent) return apiGet<GrammarLesson>(`/life/grammar-lessons/${slug}`);
   return grammarLessons.find((item) => item.slug === slug) ?? null;
 };
 
@@ -101,11 +101,11 @@ export const listFixes = (params: { level?: CefrLevel } = {}) =>
 export const getWords = (ids: string[]) =>
   siteConfig.demoContent
     ? demo(ids.map((id) => wordById.get(id)).filter((word): word is Word => !!word))
-    : apiGet<Word[]>("/vocabulary/words/by-ids", { ids: ids.join(",") });
+    : apiGet<Word[]>("/life/words", { ids: ids.join(",") });
 
 /** Every word in the dictionary; used for distractors and look-ups. */
 export const listAllWords = () =>
-  siteConfig.demoContent ? demo(allWords) : apiGet<Word[]>("/vocabulary/words/all");
+  siteConfig.demoContent ? demo(allWords) : apiGet<Word[]>("/life/words/all");
 
 export const listStories = (params: { level?: CefrLevel } = {}) =>
   siteConfig.demoContent ? demo(byLevel(allStories, params.level)) : apiGet<Story[]>("/life/stories", params);
@@ -120,7 +120,7 @@ export const getStory = async (id: string) => {
 };
 
 export const getPlacementSet = () =>
-  siteConfig.demoContent ? demo(demoPlacement) : apiGet<PlacementSet>("/vocabulary/placement");
+  siteConfig.demoContent ? demo(demoPlacement) : apiGet<PlacementSet>("/life/placement");
 
 export const listSoundPairs = (params: { level?: CefrLevel } = {}) =>
-  siteConfig.demoContent ? demo(byLevel(demoSoundPairs, params.level)) : apiGet<SoundPair[]>("/speaking/sound-pairs", params);
+  siteConfig.demoContent ? demo(byLevel(demoSoundPairs, params.level)) : apiGet<SoundPair[]>("/life/sound-pairs", params);

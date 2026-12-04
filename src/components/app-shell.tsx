@@ -10,7 +10,7 @@ import { useLearner } from "@/lib/learner/store";
 import { cn } from "@/lib/utils";
 
 const icons: Record<string, typeof BookOpen> = {
-  "/": CalendarCheck,
+  "/today": CalendarCheck,
   "/say": MessageSquareQuote,
   "/rehearse": PhoneCall,
   "/vocabulary": BookOpen,
@@ -18,11 +18,11 @@ const icons: Record<string, typeof BookOpen> = {
 };
 
 const isActive = (pathname: string, href: string) =>
-  href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+  pathname === href || pathname.startsWith(`${href}/`);
 
 function Wordmark() {
   return (
-    <Link href="/" className="group inline-flex items-baseline gap-2 leading-none" aria-label={`${siteConfig.name} home`}>
+    <Link href="/today" className="group inline-flex items-baseline gap-2 leading-none" aria-label={`${siteConfig.name} home`}>
       <span className="matra text-[1.6rem] font-bold" style={{ fontVariationSettings: '"wdth" 80' }}>
         {siteConfig.bnName}
       </span>
@@ -48,6 +48,8 @@ function Streak() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  // The landing page and the admin panel have their own full-page layouts.
+  if (pathname === "/" || pathname.startsWith("/admin")) return <>{children}</>;
   const inCall = /^\/rehearse\/.+/.test(pathname) || pathname === "/jam" || pathname === "/review";
 
   return (
