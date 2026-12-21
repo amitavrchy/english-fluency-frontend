@@ -1,3 +1,4 @@
+import { AnimatedCount } from "@/components/animated-count";
 import {
   ArrowRight,
   BarChart3,
@@ -16,6 +17,7 @@ import {
   Target,
   Volume2,
 } from "lucide-react";
+import { RevealObserver } from "@/components/reveal-observer";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -228,10 +230,11 @@ export default async function LandingPage() {
       <SiteHeader showMissions={!!data?.missions.length} />
 
       <main id="main">
+        <RevealObserver />
         {/* ------------------------------------------------------------------ Hero */}
         <section aria-labelledby="hero-title" className="landing-wash relative isolate">
           <div aria-hidden className="landing-ruled absolute inset-0 -z-10" />
-          <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 pb-20 pt-10 sm:px-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10 lg:pb-28 lg:pt-16">
+          <div className="mx-auto grid w-full lg:w-[80%] lg:max-w-none items-center gap-14 px-4 pb-20 pt-10 sm:px-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10 lg:pb-28 lg:pt-16">
             <div>
               <p className="animate-rise inline-flex max-w-full items-center gap-2 rounded-full bg-sheet/80 px-3.5 py-1.5 text-sm font-semibold text-ink-soft shadow-[inset_0_0_0_1px_var(--mist)] backdrop-blur">
                 <span aria-hidden className="size-2 shrink-0 rounded-full bg-marigold" />
@@ -282,7 +285,7 @@ export default async function LandingPage() {
                     <div key={item.label} className="flex flex-col-reverse">
                       <dt className="mt-1 text-sm text-ink-soft">{item.label}</dt>
                       <dd className="text-[1.65rem] font-extrabold leading-none" style={{ fontVariationSettings: '"wdth" 80' }}>
-                        {item.value}
+                        <AnimatedCount value={item.value} />
                       </dd>
                     </div>
                   ))}
@@ -305,7 +308,7 @@ export default async function LandingPage() {
 
         {/* ------------------------------------------------------------------ How it works */}
         <section id="how" aria-labelledby="how-title" className="scroll-mt-20 px-4 sm:px-6">
-          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-ink px-6 py-14 text-paper dark:bg-sheet dark:text-ink dark:shadow-[inset_0_0_0_1px_var(--mist)] sm:px-10 lg:px-14 lg:py-20">
+          <div className="relative mx-auto w-full lg:w-[80vw] lg:max-w-full overflow-hidden rounded-[2rem] bg-ink px-6 py-14 text-paper dark:bg-sheet dark:text-ink dark:shadow-[inset_0_0_0_1px_var(--mist)] sm:px-10 lg:px-14 lg:py-20">
             <div aria-hidden className="landing-dots absolute inset-0" />
             <div className="relative">
               <p className="font-semibold text-marigold">তিন ধাপে প্রস্তুতি</p>
@@ -365,7 +368,7 @@ export default async function LandingPage() {
 
         {/* ------------------------------------------------------------------ Say it demo */}
         <section id="say" aria-labelledby="say-title" className="scroll-mt-20">
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:py-28">
+          <div className="mx-auto grid w-full lg:w-[80%] lg:max-w-none items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:py-28">
             <div className="landing-reveal">
               <p className="font-semibold text-ink-soft">বলতে চাই</p>
               <h2 id="say-title" className="matra text-h1 mt-3 max-w-[18ch]">
@@ -404,7 +407,7 @@ export default async function LandingPage() {
 
         {/* ------------------------------------------------------------------ What's inside */}
         <section id="inside" aria-labelledby="inside-title" className="scroll-mt-20 border-t border-mist bg-sheet/50">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
+          <div className="mx-auto w-full lg:w-[80%] lg:max-w-none px-4 py-20 sm:px-6 lg:py-28">
             <div className="landing-reveal flex flex-wrap items-end justify-between gap-6">
               <div>
                 <p className="font-semibold text-ink-soft">ভেতরে যা আছে</p>
@@ -550,7 +553,7 @@ export default async function LandingPage() {
         {/* ------------------------------------------------------------------ Missions */}
         {data?.missions.length ? (
           <section id="missions" aria-labelledby="missions-title" className="scroll-mt-20">
-            <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
+            <div className="mx-auto w-full lg:w-[80%] lg:max-w-none px-4 py-20 sm:px-6 lg:py-28">
               <div className="landing-reveal flex flex-wrap items-end justify-between gap-6">
                 <div>
                   <p className="font-semibold text-ink-soft">আপনার সামনে কোন দিনটা?</p>
@@ -587,7 +590,7 @@ export default async function LandingPage() {
 
         {/* ------------------------------------------------------------------ Made for Bangla speakers */}
         <section id="bangla" aria-labelledby="bangla-title" className={cn("scroll-mt-20", !data?.missions.length && "pt-4")}>
-          <div className="mx-auto max-w-6xl px-4 pb-20 sm:px-6 lg:pb-28">
+          <div className="mx-auto w-full lg:w-[80%] lg:max-w-none px-4 pb-20 sm:px-6 lg:pb-28">
             <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
               <div className="landing-reveal lg:sticky lg:top-24 lg:self-start">
                 <p className="font-semibold text-ink-soft">বাংলাভাষীদের জন্য তৈরি</p>
@@ -660,7 +663,7 @@ export default async function LandingPage() {
 
         {/* ------------------------------------------------------------------ Plans */}
         <section id="plans" aria-labelledby="plans-title" className="scroll-mt-20 border-t border-mist bg-sheet/50">
-          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
+          <div className="mx-auto w-full lg:w-[80%] lg:max-w-none px-4 py-20 sm:px-6 lg:py-28">
             <div className="landing-reveal text-center">
               <p className="font-semibold text-ink-soft">প্ল্যান</p>
               <h2 id="plans-title" className="text-h1 mx-auto mt-1 max-w-[22ch]">
@@ -721,7 +724,7 @@ export default async function LandingPage() {
 
         {/* ------------------------------------------------------------------ Closing call to action */}
         <section aria-labelledby="cta-title" className="px-4 py-20 sm:px-6 lg:py-28">
-          <div className="landing-reveal relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-ink px-6 py-14 text-center text-paper dark:bg-sheet dark:text-ink dark:shadow-[inset_0_0_0_1px_var(--mist)] sm:px-10 lg:py-20">
+          <div className="landing-reveal relative mx-auto w-full lg:w-[80vw] lg:max-w-full overflow-hidden rounded-[2rem] bg-ink px-6 py-14 text-center text-paper dark:bg-sheet dark:text-ink dark:shadow-[inset_0_0_0_1px_var(--mist)] sm:px-10 lg:py-20">
             <div aria-hidden className="landing-dots absolute inset-0" />
             <div aria-hidden className="absolute -bottom-24 left-1/2 h-48 w-[36rem] max-w-full -translate-x-1/2 rounded-full bg-marigold/25 blur-3xl" />
             <div className="relative">
@@ -775,7 +778,7 @@ function SiteHeader({ showMissions }: { showMissions: boolean }) {
   ];
   return (
     <header className="sticky top-0 z-40 border-b border-mist/70 bg-paper/75 backdrop-blur-md supports-[backdrop-filter]:bg-paper/65">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 w-full lg:w-[80%] lg:max-w-none items-center justify-between gap-4 px-4 sm:px-6">
         <Wordmark />
         <nav aria-label="Page" className="hidden items-center gap-1 text-sm font-semibold text-ink-soft md:flex">
           {links.map((link) => (
@@ -824,7 +827,7 @@ function SiteFooter() {
   ];
   return (
     <footer className="border-t border-mist">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.3fr_2fr]">
+      <div className="mx-auto grid w-full lg:w-[80%] lg:max-w-none gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.3fr_2fr]">
         <div>
           <Wordmark />
           <p className="mt-4 max-w-[34ch] text-sm text-ink-soft">

@@ -13,7 +13,7 @@ import {
   Search,
 } from "lucide-react";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Register, StepKind } from "@/lib/api/types";
 import { toBanglaDigits } from "@/lib/learner/logic";
 import { cn } from "@/lib/utils";
@@ -82,6 +82,22 @@ export function MissionPreview({
   bottomLeft?: ReactNode;
 }) {
   const [activeId, setActiveId] = useState(missions[0]?.id);
+  const switcherRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const group = switcherRef.current;
+    const indicator = group?.querySelector<HTMLElement>(".mission-indicator");
+    const update = () => {
+      const active = group?.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (active && indicator) {
+        indicator.style.width = `${active.offsetWidth}px`;
+        indicator.style.height = `${active.offsetHeight}px`;
+        indicator.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`;
+      }
+    };
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [activeId]);
   const mission = missions.find((item) => item.id === activeId) ?? missions[0];
   if (!mission) return null;
   const doneCount = mission.steps.filter((step) => step.done).length;
@@ -93,7 +109,8 @@ export function MissionPreview({
           <p id="try-moment" className="text-sm font-semibold text-ink-soft">
             Pick a moment to preview
           </p>
-          <div role="group" aria-labelledby="try-moment" className="mt-2 flex flex-wrap gap-1.5">
+          <div ref={switcherRef} role="group" aria-labelledby="try-moment" className="relative mt-2 flex flex-wrap gap-1.5">
+            <span aria-hidden className="mission-indicator pointer-events-none absolute left-0 top-0 rounded-full bg-ink" />
             {missions.map((item) => {
               const active = item.id === mission.id;
               return (
@@ -103,9 +120,9 @@ export function MissionPreview({
                   aria-pressed={active}
                   onClick={() => setActiveId(item.id)}
                   className={cn(
-                    "rounded-full px-3 py-1.5 text-sm font-semibold transition-colors",
+                    "relative rounded-full px-3 py-1.5 text-sm font-semibold transition-colors",
                     active
-                      ? "bg-ink text-paper"
+                      ? "text-paper"
                       : "bg-sheet text-ink shadow-[inset_0_0_0_1.5px_var(--mist)] hover:shadow-[inset_0_0_0_1.5px_var(--ink-soft)]",
                   )}
                 >
@@ -149,6 +166,9 @@ export function MissionPreview({
             <p className="text-xs text-ink-soft">
               {doneCount} of {mission.steps.length} done
             </p>
+          </div>
+          <div aria-hidden className="mt-2 h-1.5 overflow-hidden rounded-full bg-mist">
+            <div key={mission.id} className="preview-progress h-full rounded-full bg-marigold" style={{ width: `${mission.steps.length ? doneCount / mission.steps.length * 100 : 0}%` }} />
           </div>
           <ul className="mt-2 space-y-2">
             {mission.steps.map((step, index) => {
@@ -237,7 +257,8 @@ export function SayItDemo({ items }: { items: SayDemoItem[] }) {
         <div key={`${item.query}-card`} className="animate-card-in mt-4 rounded-control bg-paper p-4">
           <p className="text-sm text-ink-soft">{item.situation}</p>
           <p className="text-h3">{item.bn}</p>
-          <div role="group" aria-label="How formal?" className="mt-3 grid grid-cols-3 gap-1 rounded-full bg-sheet p-1 shadow-[inset_0_0_0_1px_var(--mist)]">
+          <div role="group" aria-label="How formal?" className="relative mt-3 grid grid-cols-3 gap-1 rounded-full bg-sheet p-1 shadow-[inset_0_0_0_1px_var(--mist)]">
+            <span aria-hidden className="tone-indicator pointer-events-none absolute bottom-1 top-1 left-1 w-[calc((100%-8px)/3)] rounded-full bg-ink" style={{ transform: `translateX(${registers.findIndex((entry) => entry.id === register) * 100}%)` }} />
             {registers.map((entry) => (
               <button
                 key={entry.id}
@@ -245,8 +266,8 @@ export function SayItDemo({ items }: { items: SayDemoItem[] }) {
                 aria-pressed={register === entry.id}
                 onClick={() => setRegister(entry.id)}
                 className={cn(
-                  "rounded-full px-2 py-1.5 text-sm font-semibold transition-colors",
-                  register === entry.id ? "bg-ink text-paper" : "text-ink-soft hover:text-ink",
+                  "relative rounded-full px-2 py-1.5 text-sm font-semibold transition-colors",
+                  register === entry.id ? "text-paper" : "text-ink-soft hover:text-ink",
                 )}
               >
                 {entry.label}

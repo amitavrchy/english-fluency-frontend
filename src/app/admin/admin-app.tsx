@@ -151,7 +151,7 @@ function Workspace({
         ) : null}
       </aside>
 
-      <main className="min-w-0 px-4 py-6 sm:px-8">
+      <main className="mx-auto w-full min-w-0 px-4 py-6 sm:px-8 lg:w-[80%]">
         {creating || item || resource.singleton ? (
           <Editor
             key={`${resource.path}:${item ?? (creating ? "new" : "single")}`}
@@ -468,7 +468,7 @@ function Editor({
   const idLocked = !creating && resource.idField !== "";
 
   return (
-    <section aria-labelledby="editor-title" className="max-w-3xl">
+    <section aria-labelledby="editor-title" className="w-full">
       {!resource.singleton ? (
         <button type="button" onClick={onBack} className="mb-4 inline-flex items-center gap-2 font-semibold text-ink-soft hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden />
