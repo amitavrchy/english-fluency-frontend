@@ -274,7 +274,7 @@ function Workspace({
         ) : null}
       </aside>
 
-      <main className="min-w-0 px-4 py-6 sm:px-8">
+      <main className="mx-auto w-full min-w-0 px-4 py-6 sm:px-8 lg:w-[80%]">
         {tab === "payments" ? (
           <AdminPaymentsPanel adminKey={adminKey} />
         ) : tab === "users" ? (

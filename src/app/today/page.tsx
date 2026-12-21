@@ -65,7 +65,7 @@ function Countdown({ mission, date, daysLeft }: { mission: Mission; date: string
   const doneToday = Object.entries(state.doneOn).filter(([, day]) => day === today).map(([id]) => id);
   const plan = planForToday(mission, state.doneSteps, daysLeft, state.dailyGoalMinutes, doneToday);
   const allDoneToday = !plan.isRepeat && plan.steps.every((step) => state.doneSteps.includes(step.id));
-  const doneCount = mission.steps.filter((step) => state.doneSteps.includes(step.id)).length;
+  const doneCount = (mission.steps ?? []).filter((step) => state.doneSteps.includes(step.id)).length;
   const todayMinutes = state.activity[today]?.minutes ?? 0;
   const goal = state.dailyGoalMinutes;
   const due = Object.values(state.saved).filter((word) => isDue(word, today)).length;
@@ -110,7 +110,7 @@ function Countdown({ mission, date, daysLeft }: { mission: Mission; date: string
             {allDoneToday ? "Today’s plan is done" : daysLeft === 0 ? "A last warm-up" : plan.isRepeat ? "Everything’s done. Run it once more" : `Today’s ${plan.minutes} minutes`}
           </h2>
           <p className="mb-4 text-ink-soft">
-            {doneCount} of {mission.steps.length} steps done for this mission.
+            {doneCount} of {(mission.steps ?? []).length} steps done for this mission.
           </p>
           <ol className="space-y-3">
             {plan.steps.map((step) => (

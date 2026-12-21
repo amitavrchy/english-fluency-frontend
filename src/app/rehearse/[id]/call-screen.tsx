@@ -308,7 +308,7 @@ function AfterCall({
   const missions = useQuery({ queryKey: ["missions"], queryFn: listMissions });
   const step = missions.data
     ?.find((mission) => mission.id === state.mission?.id)
-    ?.steps.find((item) => item.href === `/rehearse/${rehearsal.id}` && !state.doneSteps.includes(item.id));
+    ?.steps?.find((item) => item.href === `/rehearse/${rehearsal.id}` && !state.doneSteps.includes(item.id));
 
   return (
     <div className="border-t border-paper/15 px-5 py-6 dark:border-mist sm:px-8">

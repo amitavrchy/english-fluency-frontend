@@ -63,11 +63,12 @@ export function planForToday(
   goalMinutes = 0,
   doneToday: string[] = [],
 ): TodayPlan {
-  const finishedToday = mission.steps.filter((step) => doneToday.includes(step.id));
-  const remaining = mission.steps.filter((step) => !doneSteps.includes(step.id));
+  const allSteps = mission.steps ?? [];
+  const finishedToday = allSteps.filter((step) => doneToday.includes(step.id));
+  const remaining = allSteps.filter((step) => !doneSteps.includes(step.id));
   if (remaining.length === 0 && finishedToday.length === 0) {
-    const repeat = mission.steps.filter((step) => step.kind === "rehearse").slice(-1);
-    const steps = repeat.length ? repeat : mission.steps.slice(-1);
+    const repeat = allSteps.filter((step) => step.kind === "rehearse").slice(-1);
+    const steps = repeat.length ? repeat : allSteps.slice(-1);
     return { steps, minutes: sum(steps), isRepeat: true };
   }
   // Steps finished today stay on today's list, so ticking one off doesn't pull tomorrow's in.

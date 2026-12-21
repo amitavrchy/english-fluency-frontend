@@ -68,7 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setToken(res.accessToken);
       setUser(res.user);
       await queryClient.invalidateQueries();
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+       
     void refresh();
       return res.user;
     },
@@ -82,7 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setToken(res.accessToken);
       setUser(res.user);
       await queryClient.invalidateQueries();
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+       
     void refresh();
       return res.user;
     },
