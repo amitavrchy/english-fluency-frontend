@@ -5,7 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ListenButton } from "@/components/listen-button";
 import { PageHeader } from "@/components/page-header";
+import { LockedBadge } from "@/components/pro-gate";
 import { ErrorBlock, LoadingBlock } from "@/components/query-state";
+import { useAuth } from "@/providers/auth-provider";
 import { LevelFilter, byLevel, levelCounts, useLevel } from "@/features/level-filter";
 import { listFixes } from "@/lib/api/endpoints";
 import type { BanglishFix } from "@/lib/api/types";
@@ -75,7 +77,25 @@ export function RedPen() {
 }
 
 function FixItem({ fix, hidden }: { fix: BanglishFix; hidden: boolean }) {
+  const { openUpgradeModal } = useAuth();
   const [revealed, setRevealed] = useState(!hidden);
+  if (fix.locked) {
+    return (
+      <li className="sheet flex flex-wrap items-center justify-between gap-4 p-5 opacity-90">
+        <div>
+          <p lang="en" className="text-phrase text-ink-soft">
+            <span className="decoration-redpen decoration-[3px] [text-decoration-line:line-through] [text-decoration-skip-ink:none]">
+              {fix.wrong}
+            </span>
+          </p>
+          <p className="mt-1 text-sm text-ink-soft">Unlock the natural English fix &amp; Bangla explanation with Pro.</p>
+        </div>
+        <button type="button" onClick={() => openUpgradeModal(fix.wrong)} className="btn btn-marigold text-sm">
+          <LockedBadge compact /> Unlock
+        </button>
+      </li>
+    );
+  }
   return (
     <li className="sheet p-5">
       <p lang="en" className="text-phrase text-ink-soft">

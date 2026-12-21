@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { ProUnlockCard } from "@/components/pro-gate";
 import { ApiError } from "@/lib/api/client";
 
 export function LoadingBlock({ label = "Loading…" }: { label?: string }) {
@@ -12,6 +15,9 @@ export function LoadingBlock({ label = "Loading…" }: { label?: string }) {
 }
 
 export function ErrorBlock({ error }: { error: unknown }) {
+  if (error instanceof ApiError && (error.code === "PRO_REQUIRED" || error.status === 402 || error.status === 403)) {
+    return <ProUnlockCard message={error.message} />;
+  }
   const message =
     error instanceof ApiError && error.code === "NETWORK"
       ? "Can't reach the server. Check your connection, then reload the page."

@@ -1,10 +1,15 @@
 import { siteConfig } from "@/config/site";
 
-/** Admin API client (english-fluency-backend `/admin/*`). The key lives only in this tab's session. */
+/**
+ * Admin API client (english-fluency-backend `/admin/*`).
+ * Accepts either a JWT token prefixed with `Bearer ` (from Admin email/password login)
+ * or a raw `ADMIN_API_KEY` sent via `x-admin-key`.
+ */
 
-const KEY = "bolo.admin.key";
+const KEY = "bolo.admin.credential";
 
 export function readAdminKey(): string {
+  if (typeof window === "undefined") return "";
   try {
     return window.sessionStorage.getItem(KEY) ?? "";
   } catch {
@@ -13,6 +18,7 @@ export function readAdminKey(): string {
 }
 
 export function saveAdminKey(key: string | null) {
+  if (typeof window === "undefined") return;
   try {
     if (key) window.sessionStorage.setItem(KEY, key);
     else window.sessionStorage.removeItem(KEY);
@@ -40,7 +46,7 @@ export interface PageMeta {
 }
 
 export async function adminRequest<T>(
-  key: string,
+  credential: string,
   path: string,
   init?: { method?: string; body?: unknown; query?: Record<string, string | number | undefined> },
 ): Promise<{ data: T; meta?: PageMeta }> {
@@ -48,11 +54,15 @@ export async function adminRequest<T>(
   for (const [name, value] of Object.entries(init?.query ?? {})) {
     if (value !== undefined && value !== "") url.searchParams.set(name, String(value));
   }
+  const authHeaders: Record<string, string> = credential.startsWith("Bearer ")
+    ? { authorization: credential }
+    : { "x-admin-key": credential };
+
   let response: Response;
   try {
     response = await fetch(url, {
       method: init?.method ?? "GET",
-      headers: { "content-type": "application/json", "x-admin-key": key },
+      headers: { "content-type": "application/json", ...authHeaders },
       body: init?.body === undefined ? undefined : JSON.stringify(init.body),
     });
   } catch {

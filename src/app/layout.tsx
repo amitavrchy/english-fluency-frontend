@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/app-shell";
+import { UpgradeModal } from "@/components/pro-gate";
 import { fontVariables } from "@/config/fonts";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
+import { AuthProvider } from "@/providers/auth-provider";
 import { QueryProvider } from "@/providers/query-provider";
 import "./globals.css";
 
@@ -29,7 +31,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={cn(fontVariables, "h-full")}>
       <body className="min-h-full">
         <QueryProvider>
-          <AppShell>{children}</AppShell>
+          <AuthProvider>
+            <AppShell>{children}</AppShell>
+            <UpgradeModal />
+          </AuthProvider>
         </QueryProvider>
       </body>
     </html>

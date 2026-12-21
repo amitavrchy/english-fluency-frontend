@@ -1,19 +1,24 @@
 "use client";
 
-import { ArrowLeft, LogOut, Plus, Search, Trash2 } from "lucide-react";
+import { ArrowLeft, CreditCard, LogOut, Plus, Search, Settings, Trash2, Users } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { siteConfig } from "@/config/site";
 import { CEFR_LEVELS } from "@/features/levels";
 import { AdminError, type PageMeta, adminRequest, readAdminKey, saveAdminKey } from "@/lib/admin/client";
 import { type Field, type Resource, resourceByPath, resources } from "@/lib/admin/resources";
+import { ApiError } from "@/lib/api/client";
+import { authLogin } from "@/lib/api/endpoints";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/providers/auth-provider";
+import { AdminPaymentsPanel, AdminSettingsPanel, AdminUsersPanel } from "./billing-panels";
 
 type Row = Record<string, unknown> & { id: string };
 type Status = "DRAFT" | "PUBLISHED" | "ARCHIVED";
 const STATUSES: Status[] = ["PUBLISHED", "DRAFT", "ARCHIVED"];
 
 export function AdminApp() {
+  const auth = useAuth();
   const [key, setKey] = useState("");
   const [ready, setReady] = useState(false);
   const [counts, setCounts] = useState<Record<string, number> | null>(null);
@@ -35,11 +40,12 @@ export function AdminApp() {
 
   useEffect(() => {
     const stored = readAdminKey();
-    // Restore the session key on load; the API call is the external system we sync with.
+    const candidate = stored || (auth.isAdmin && auth.token ? `Bearer ${auth.token}` : "");
+    // Restore the session key or admin JWT on load.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (stored) void verify(stored).finally(() => setReady(true));
-    else setReady(true);
-  }, [verify]);
+    if (candidate) void verify(candidate).finally(() => setReady(true));
+    else if (!auth.loading) setReady(true);
+  }, [verify, auth.isAdmin, auth.token, auth.loading]);
 
   if (!ready) return <p className="p-8 text-ink-soft">Loading…</p>;
   if (!key) return <SignIn onSubmit={verify} error={loginError} />;
@@ -57,37 +63,108 @@ export function AdminApp() {
   );
 }
 
-function SignIn({ onSubmit, error }: { onSubmit: (key: string) => void; error: string }) {
-  const [value, setValue] = useState("");
+function SignIn({ onSubmit, error }: { onSubmit: (credential: string) => void; error: string }) {
+  const [mode, setMode] = useState<"login" | "key">("login");
+  const [email, setEmail] = useState("admin@bolo.app");
+  const [password, setPassword] = useState("");
+  const [keyValue, setKeyValue] = useState("");
+  const [localError, setLocalError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submitEmailLogin(event: React.FormEvent) {
+    event.preventDefault();
+    setLocalError("");
+    setBusy(true);
+    try {
+      const res = await authLogin({ email: email.trim(), password });
+      if (res.user.role !== "ADMIN") {
+        setLocalError("This account does not have ADMIN role.");
+        return;
+      }
+      onSubmit(`Bearer ${res.accessToken}`);
+    } catch (err) {
+      setLocalError(err instanceof ApiError ? err.message : "Could not sign in");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <main className="mx-auto grid min-h-dvh max-w-md content-center gap-6 px-4">
       <div>
         <p className="text-sm font-semibold text-ink-soft">{siteConfig.name} admin</p>
-        <h1 className="matra mt-2 text-h1">Content admin</h1>
+        <h1 className="matra mt-2 text-h1">Admin Panel</h1>
         <p className="mt-2 text-ink-soft">
-          Enter the admin key set as <code className="rounded bg-mist px-1">ADMIN_API_KEY</code> on the backend. It is kept only for this browser tab.
+          Approve bKash payments, manage Pro users, configure payment settings, and edit learning content.
         </p>
       </div>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (value.trim()) onSubmit(value.trim());
-        }}
-        className="sheet space-y-4 p-5"
-      >
-        <label className="block">
-          <span className="font-semibold">Admin key</span>
-          <input
-            type="password"
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-            autoComplete="off"
-            className="mt-1 block min-h-12 w-full rounded-control bg-paper px-4 shadow-[inset_0_0_0_1.5px_var(--mist)] outline-none focus:shadow-[inset_0_0_0_2px_var(--ink)]"
-          />
-        </label>
-        {error ? <p role="alert" className="rounded-control bg-redpen-wash px-3 py-2 text-redpen">{error}</p> : null}
-        <button type="submit" className="btn btn-ink w-full">Sign in</button>
-      </form>
+
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={() => setMode("login")}
+          className={cn("flex-1 rounded-control px-3 py-2 text-sm font-semibold", mode === "login" ? "bg-ink text-paper" : "bg-sheet hover:bg-mist/60")}
+        >
+          Admin Email
+        </button>
+        <button
+          type="button"
+          onClick={() => setMode("key")}
+          className={cn("flex-1 rounded-control px-3 py-2 text-sm font-semibold", mode === "key" ? "bg-ink text-paper" : "bg-sheet hover:bg-mist/60")}
+        >
+          Admin API Key
+        </button>
+      </div>
+
+      {mode === "login" ? (
+        <form onSubmit={submitEmailLogin} className="sheet space-y-4 p-5">
+          <label className="block">
+            <span className="font-semibold">Admin email</span>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              className="mt-1 block min-h-12 w-full rounded-control bg-paper px-4 shadow-[inset_0_0_0_1.5px_var(--mist)] outline-none focus:shadow-[inset_0_0_0_2px_var(--ink)]"
+            />
+          </label>
+          <label className="block">
+            <span className="font-semibold">Password</span>
+            <input
+              type="password"
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              className="mt-1 block min-h-12 w-full rounded-control bg-paper px-4 shadow-[inset_0_0_0_1.5px_var(--mist)] outline-none focus:shadow-[inset_0_0_0_2px_var(--ink)]"
+            />
+          </label>
+          {localError || error ? <p role="alert" className="rounded-control bg-redpen-wash px-3 py-2 text-sm text-redpen">{localError || error}</p> : null}
+          <button type="submit" disabled={busy} className="btn btn-ink w-full justify-center">
+            {busy ? "Signing in…" : "Sign in to Admin"}
+          </button>
+        </form>
+      ) : (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (keyValue.trim()) onSubmit(keyValue.trim());
+          }}
+          className="sheet space-y-4 p-5"
+        >
+          <label className="block">
+            <span className="font-semibold">Admin key</span>
+            <input
+              type="password"
+              value={keyValue}
+              onChange={(event) => setKeyValue(event.target.value)}
+              autoComplete="off"
+              className="mt-1 block min-h-12 w-full rounded-control bg-paper px-4 shadow-[inset_0_0_0_1.5px_var(--mist)] outline-none focus:shadow-[inset_0_0_0_2px_var(--ink)]"
+            />
+          </label>
+          {error ? <p role="alert" className="rounded-control bg-redpen-wash px-3 py-2 text-sm text-redpen">{error}</p> : null}
+          <button type="submit" className="btn btn-ink w-full justify-center">Sign in with Key</button>
+        </form>
+      )}
       <p className="text-sm text-ink-soft">API: {siteConfig.apiUrl}</p>
     </main>
   );
@@ -106,6 +183,7 @@ function Workspace({
 }) {
   const router = useRouter();
   const params = useSearchParams();
+  const tab = params.get("tab") || (params.get("r") ? "content" : "payments");
   const resource = resourceByPath(params.get("r")) ?? resources[1];
   const item = params.get("item");
   const creating = params.get("new") === "1";
@@ -124,6 +202,51 @@ function Workspace({
             Sign out
           </button>
         </div>
+        <nav aria-label="Membership and Billing" className="mb-5 border-b border-mist pb-4">
+          <p className="mb-1.5 px-3 text-xs font-bold uppercase tracking-wider text-ink-soft">Billing &amp; Users</p>
+          <ul className="flex gap-1 overflow-x-auto pb-1 lg:block lg:space-y-0.5 lg:overflow-visible lg:pb-0">
+            <li className="shrink-0">
+              <button
+                type="button"
+                onClick={() => go({ tab: "payments" })}
+                className={cn(
+                  "flex w-full items-center gap-2 rounded-control px-3 py-2 text-left text-sm font-semibold",
+                  tab === "payments" ? "bg-ink text-paper" : "hover:bg-mist/60",
+                )}
+              >
+                <CreditCard className="size-4" aria-hidden />
+                bKash Payments
+              </button>
+            </li>
+            <li className="shrink-0">
+              <button
+                type="button"
+                onClick={() => go({ tab: "users" })}
+                className={cn(
+                  "flex w-full items-center gap-2 rounded-control px-3 py-2 text-left text-sm font-semibold",
+                  tab === "users" ? "bg-ink text-paper" : "hover:bg-mist/60",
+                )}
+              >
+                <Users className="size-4" aria-hidden />
+                Users &amp; Pro
+              </button>
+            </li>
+            <li className="shrink-0">
+              <button
+                type="button"
+                onClick={() => go({ tab: "settings" })}
+                className={cn(
+                  "flex w-full items-center gap-2 rounded-control px-3 py-2 text-left text-sm font-semibold",
+                  tab === "settings" ? "bg-ink text-paper" : "hover:bg-mist/60",
+                )}
+              >
+                <Settings className="size-4" aria-hidden />
+                Payment Settings
+              </button>
+            </li>
+          </ul>
+        </nav>
+        <p className="mb-1.5 px-3 text-xs font-bold uppercase tracking-wider text-ink-soft">Content</p>
         <nav aria-label="Content types">
           <ul className="flex gap-1 overflow-x-auto pb-2 lg:block lg:space-y-0.5 lg:overflow-visible lg:pb-0">
             {resources.map((entry) => (
@@ -134,7 +257,7 @@ function Workspace({
                   aria-current={entry.path === resource.path ? "page" : undefined}
                   className={cn(
                     "flex w-full items-center justify-between gap-3 rounded-control px-3 py-2 text-left text-sm font-semibold",
-                    entry.path === resource.path ? "bg-ink text-paper" : "hover:bg-mist/60",
+                    tab === "content" && entry.path === resource.path ? "bg-ink text-paper" : "hover:bg-mist/60",
                   )}
                 >
                   <span>{entry.label}</span>
@@ -152,7 +275,13 @@ function Workspace({
       </aside>
 
       <main className="min-w-0 px-4 py-6 sm:px-8">
-        {creating || item || resource.singleton ? (
+        {tab === "payments" ? (
+          <AdminPaymentsPanel adminKey={adminKey} />
+        ) : tab === "users" ? (
+          <AdminUsersPanel adminKey={adminKey} />
+        ) : tab === "settings" ? (
+          <AdminSettingsPanel adminKey={adminKey} />
+        ) : creating || item || resource.singleton ? (
           <Editor
             key={`${resource.path}:${item ?? (creating ? "new" : "single")}`}
             adminKey={adminKey}

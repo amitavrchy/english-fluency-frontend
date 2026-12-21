@@ -36,6 +36,7 @@ export interface WordMeaning {
 }
 
 export interface Word {
+  locked?: boolean;
   id: string;
   lemma: string;
   partOfSpeech: string;
@@ -65,6 +66,7 @@ export interface Word {
 }
 
 export interface ShadowingSentence {
+  locked?: boolean;
   id: string;
   text: string;
   bnTranslation: string;
@@ -76,6 +78,7 @@ export interface ShadowingSentence {
 }
 
 export interface SpeakingPrompt {
+  locked?: boolean;
   id: string;
   prompt: string;
   bnPrompt: string | null;
@@ -101,6 +104,7 @@ export interface GrammarLesson {
 }
 
 export interface GrammarTopicSummary {
+  locked?: boolean;
   id: string;
   slug: string;
   title: string;
@@ -152,6 +156,7 @@ export interface MissionStep {
 }
 
 export interface Mission {
+  locked?: boolean;
   id: MissionId;
   title: string;
   bnTitle: string;
@@ -173,6 +178,7 @@ export interface PhraseVariant {
 }
 
 export interface Phrase {
+  locked?: boolean;
   /** CEFR level; set where the demo set is assembled. */
   level?: CefrLevel;
   id: string;
@@ -196,6 +202,7 @@ export interface RehearsalLine {
 }
 
 export interface Rehearsal {
+  locked?: boolean;
   /** CEFR level; set where the demo set is assembled. */
   level?: CefrLevel;
   id: string;
@@ -208,6 +215,7 @@ export interface Rehearsal {
 }
 
 export interface BanglishFix {
+  locked?: boolean;
   /** CEFR level; set where the demo set is assembled. */
   level?: CefrLevel;
   id: string;
@@ -220,6 +228,7 @@ export interface BanglishFix {
 
 /** A Bangla story with English target words. Markup: [[surface form|wordId]]. */
 export interface Story {
+  locked?: boolean;
   id: string;
   title: string;
   bnTitle: string;
@@ -234,6 +243,7 @@ export interface Story {
 
 /** A series of chapter stories in the story library, read in order. */
 export interface StorySeries {
+  locked?: boolean;
   id: string;
   title: string;
   bnTitle: string;
@@ -252,6 +262,7 @@ export interface PlacementSet {
 }
 
 export interface SoundPair {
+  locked?: boolean;
   /** CEFR level; set where the demo set is assembled. */
   level?: CefrLevel;
   id: string;
@@ -259,4 +270,75 @@ export interface SoundPair {
   a: string;
   b: string;
   bnTip: string;
+}
+
+export type UserRole = "LEARNER" | "EDITOR" | "ADMIN";
+export type MembershipTier = "FREE" | "PRO";
+export type PaymentStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  name: string;
+  role: UserRole;
+  membershipTier: MembershipTier;
+  membershipExpiresAt: string | null;
+  isProActive: boolean;
+}
+
+export interface PaymentRequestItem {
+  id: string;
+  planCode: string;
+  amountBdt: number;
+  paymentMethod: string;
+  bkashNumberUsed: string | null;
+  senderPhone: string | null;
+  transactionId: string;
+  status: PaymentStatus;
+  adminNote: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+}
+
+export interface AuthResponse {
+  accessToken: string;
+  user: AuthUser;
+}
+
+export interface AuthMeResponse {
+  user: AuthUser;
+  latestPayment: PaymentRequestItem | null;
+}
+
+export interface BillingPlan {
+  code: string;
+  name: string;
+  priceBdt: number;
+  interval: string | null;
+  contentAccess: string;
+  contentAccessPercent: number;
+  requiresLogin: boolean;
+  paymentMethod?: string;
+  verification?: string;
+  features: string[];
+}
+
+export interface BillingPlansResponse {
+  plans: BillingPlan[];
+  bkash: {
+    number: string;
+    accountType: string;
+    amountBdt: number;
+    instructionsEn: string;
+    instructionsBn: string;
+  };
+}
+
+export interface MyPaymentsResponse {
+  membership: {
+    tier: MembershipTier;
+    isProActive: boolean;
+    expiresAt: string | null;
+  };
+  payments: PaymentRequestItem[];
 }

@@ -20,7 +20,7 @@ export function parseParagraph(paragraph: string): Segment[] {
 /** Target words in order of first appearance. */
 export function storyWordIds(story: Story): string[] {
   const ids: string[] = [];
-  for (const paragraph of story.paragraphs) {
+  for (const paragraph of story.paragraphs ?? []) {
     for (const segment of parseParagraph(paragraph)) {
       if (segment.kind === "word" && !ids.includes(segment.wordId)) ids.push(segment.wordId);
     }
@@ -82,7 +82,7 @@ export function buildStoryQuiz(story: Story, words: Map<string, Word>): QuizQues
 
 /** The sentence from the story around a target word, with other markup flattened. */
 function findSentence(story: Story, wordId: string): { before: string; after: string } | null {
-  for (const paragraph of story.paragraphs) {
+  for (const paragraph of story.paragraphs ?? []) {
     const segments = parseParagraph(paragraph);
     const at = segments.findIndex((segment) => segment.kind === "word" && segment.wordId === wordId);
     if (at === -1) continue;

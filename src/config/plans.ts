@@ -1,7 +1,6 @@
 /**
- * Plans shown on /pricing. Everything is free except the AI Interview Coach, which runs on
- * english-fluency-ai and costs real money per review. Prices are suggested starting points
- * for Bangladesh; change them here. Payment (bKash, Nagad, card) is handled by the backend.
+ * Plans shown on /pricing. First 30% of every content collection is free without login.
+ * Pro unlocks 100% of content for 100 Tk/month via manual bKash Send Money + TrxID approval.
  */
 export const plans = [
   {
@@ -9,38 +8,28 @@ export const plans = [
     name: "Free",
     price: "৳০",
     period: "forever",
-    summary: "The whole app, free. No ads, no word limits.",
+    summary: "First 30% of all content free. No login required.",
     features: [
-      "All missions with daily countdown plans",
-      "Say it phrase finder in Bangla and Banglish",
-      "Practice calls with recording and playback",
-      "গল্পে শব্দ stories, word sessions and placement test",
-      "Red pen, sound pairs, jam mode, shadowing",
-      "Streaks, goals and progress calendar",
+      "First 30% of stories, words, missions & practice calls",
+      "First 30% of Say it phrases, Red Pen & Grammar",
+      "Vocabulary placement test",
+      "No account or credit card required",
     ],
   },
   {
     id: "pro",
-    name: "Pro: AI Interview Coach",
-    price: "৳৩৯৯",
-    period: "a month",
-    summary: "An AI review after every practice call.",
+    name: "Pro Monthly",
+    price: "৳১০০",
+    period: "per month",
+    summary: "100% of all content unlocked. Pay with bKash.",
     features: [
-      "Score out of 100 and an interview-readiness rating",
-      "Content, structure, grammar, vocabulary, fluency and tone, each scored",
-      "Exact phrases to fix, explained in Bangla",
-      "A better version of every answer, in your own words",
-      "Up to 10 AI reviews a day",
+      "Unlock 100% of all stories & library series",
+      "Full vocabulary dictionary & IELTS 8+ words",
+      "All missions, practice calls & speaking drills",
+      "All Say it C1/C2 phrases, Red Pen fixes & grammar lessons",
+      "Simple manual bKash payment — no auto-renewal",
     ],
-  },
-  {
-    id: "sprint",
-    name: "Interview sprint",
-    price: "৳১৪৯",
-    period: "once, for 7 days",
-    summary: "Pro for one week before a big day. No auto-renewal.",
-    features: ["Everything in Pro for 7 days", "Pay once with bKash or Nagad"],
   },
 ] as const;
 
-export const paymentMethods = ["bKash", "Nagad", "Card"] as const;
+export const paymentMethods = ["bKash"] as const;

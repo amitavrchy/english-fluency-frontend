@@ -1,6 +1,27 @@
 import { siteConfig } from "@/config/site";
 import type { ApiEnvelope, ApiErrorBody, Paged } from "./types";
 
+const AUTH_TOKEN_KEY = "bolo.auth.token";
+
+export function readAuthToken(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    return window.localStorage.getItem(AUTH_TOKEN_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+export function saveAuthToken(token: string | null) {
+  if (typeof window === "undefined") return;
+  try {
+    if (token) window.localStorage.setItem(AUTH_TOKEN_KEY, token);
+    else window.localStorage.removeItem(AUTH_TOKEN_KEY);
+  } catch {
+    // Storage blocked: ignore.
+  }
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -23,11 +44,13 @@ export function buildUrl(path: string, query?: Query, base: string = siteConfig.
 }
 
 async function request<T>(path: string, init?: RequestInit, query?: Query): Promise<ApiEnvelope<T>> {
+  const token = readAuthToken();
+  const authHeader: Record<string, string> = token ? { authorization: `Bearer ${token}` } : {};
   let response: Response;
   try {
     response = await fetch(buildUrl(path, query), {
       ...init,
-      headers: { "content-type": "application/json", ...init?.headers },
+      headers: { "content-type": "application/json", ...authHeader, ...init?.headers },
     });
   } catch {
     throw new ApiError("Cannot reach the server. Is the backend running?", 0, "NETWORK");
@@ -57,4 +80,8 @@ export async function apiGetPage<T>(path: string, query?: Query): Promise<Paged<
 
 export async function apiPost<T>(path: string, payload: unknown): Promise<T> {
   return (await request<T>(path, { method: "POST", body: JSON.stringify(payload) })).data;
+}
+
+export async function apiPatch<T>(path: string, payload: unknown): Promise<T> {
+  return (await request<T>(path, { method: "PATCH", body: JSON.stringify(payload) })).data;
 }

@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
+import { LockedBadge } from "@/components/pro-gate";
+import { useAuth } from "@/providers/auth-provider";
 import { ErrorBlock, LoadingBlock } from "@/components/query-state";
 import { LevelFilter, byLevel, levelCounts, useLevel } from "@/features/level-filter";
 import { listMissions, listStories, listStorySeries } from "@/lib/api/endpoints";
@@ -15,6 +17,7 @@ import { cn } from "@/lib/utils";
 
 export default function StoriesPage() {
   const state = useLearner();
+  const { openUpgradeModal } = useAuth();
   const [level] = useLevel();
   const stories = useQuery({ queryKey: ["stories"], queryFn: () => listStories() });
   const series = useQuery({ queryKey: ["story-series"], queryFn: () => listStorySeries() });
@@ -66,7 +69,7 @@ export default function StoriesPage() {
           <p className="mb-4 text-ink-soft">Series of ten chapters with the same characters. Read them in order; every chapter brings new words.</p>
           <ol className="space-y-5">
             {shelves.map((item) => (
-              <SeriesShelf key={item.id} series={item} stories={item.storyIds.map((id) => byId.get(id)).filter((s): s is Story => !!s)} state={state} />
+              <SeriesShelf key={item.id} series={item} stories={(item.storyIds ?? []).map((id) => byId.get(id)).filter((s): s is Story => !!s)} state={state} onLocked={openUpgradeModal} />
             ))}
           </ol>
         </section>
@@ -83,7 +86,7 @@ export default function StoriesPage() {
               const missionTitle = missions.data?.find((mission) => mission.id === story.missionId)?.title;
               return (
                 <li key={story.id}>
-                  <Link href={`/stories/${story.id}`} className="group block rounded-sheet p-1 focus-visible:outline-offset-4">
+                  <Link href={story.locked ? "/pricing" : `/stories/${story.id}`} onClick={(e) => { if (story.locked) { e.preventDefault(); openUpgradeModal(story.title); } }} className="group block rounded-sheet p-1 focus-visible:outline-offset-4">
                     <article className="sheet grid gap-4 p-5 transition-shadow group-hover:shadow-[inset_0_0_0_1.5px_var(--ink-soft)] sm:grid-cols-[1fr_auto] sm:items-end">
                       <div>
                         <p className="text-sm text-ink-soft">
@@ -96,7 +99,7 @@ export default function StoriesPage() {
                         <p lang="en" className="text-ink-soft">{story.title}</p>
                         <p className="mt-2">{story.blurb}</p>
                       </div>
-                      <Status progress={progress} />
+                      {story.locked ? <LockedBadge /> : <Status progress={progress} />}
                     </article>
                   </Link>
                 </li>
@@ -128,7 +131,7 @@ function Status({ progress }: { progress?: LearnerState["stories"][string] }) {
   );
 }
 
-function SeriesShelf({ series, stories, state }: { series: StorySeries; stories: Story[]; state: LearnerState }) {
+function SeriesShelf({ series, stories, state, onLocked }: { series: StorySeries; stories: Story[]; state: LearnerState; onLocked: (title?: string) => void }) {
   const finished = stories.filter((story) => state.stories[story.id]?.finished).length;
   const next = stories.find((story) => !state.stories[story.id]?.finished) ?? stories[0];
   return (
@@ -142,8 +145,10 @@ function SeriesShelf({ series, stories, state }: { series: StorySeries; stories:
           <p lang="en" className="text-ink-soft">{series.title}</p>
           <p className="mt-2 max-w-[60ch]">{series.blurb}</p>
         </div>
-        {next ? (
-          <Link href={`/stories/${next.id}`} className="btn btn-ink shrink-0">
+        {series.locked ? (
+          <button type="button" onClick={() => onLocked(series.title)} className="btn btn-marigold shrink-0"><LockedBadge compact /> Unlock</button>
+        ) : next ? (
+          <Link href={next.locked ? "/pricing" : `/stories/${next.id}`} onClick={(e) => { if (next.locked) { e.preventDefault(); onLocked(next.title); } }} className="btn btn-ink shrink-0">
             {finished === 0 ? "Start chapter 1" : finished === stories.length ? "Read again" : `Continue: chapter ${next.series?.chapter}`}
           </Link>
         ) : null}
@@ -156,7 +161,7 @@ function SeriesShelf({ series, stories, state }: { series: StorySeries; stories:
           const done = state.stories[story.id]?.finished;
           return (
             <li key={story.id}>
-              <Link href={`/stories/${story.id}`} className="flex items-baseline gap-3 rounded-control py-1.5 hover:bg-mist/40">
+              <Link href={story.locked ? "/pricing" : `/stories/${story.id}`} onClick={(e) => { if (story.locked) { e.preventDefault(); onLocked(story.title); } }} className="flex items-baseline gap-3 rounded-control py-1.5 hover:bg-mist/40">
                 <span
                   className={cn(
                     "grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold",

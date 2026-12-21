@@ -5,7 +5,9 @@ import { Search, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDeferredValue, useState } from "react";
 import { ListenButton } from "@/components/listen-button";
+import { LockedBadge } from "@/components/pro-gate";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/query-state";
+import { useAuth } from "@/providers/auth-provider";
 import { LevelFilter, byLevel, levelCounts, useLevel } from "@/features/level-filter";
 import { listMissions, searchPhrases } from "@/lib/api/endpoints";
 import type { MissionId, Phrase, Register } from "@/lib/api/types";
@@ -112,11 +114,28 @@ export function PhraseFinder() {
 }
 
 function PhraseItem({ phrase }: { phrase: Phrase }) {
+  const { openUpgradeModal } = useAuth();
+  const variants = phrase.variants ?? [];
   const [register, setRegister] = useState<Register>(
-    phrase.variants.some((variant) => variant.register === "polite") ? "polite" : phrase.variants[0].register,
+    variants.some((variant) => variant.register === "polite") ? "polite" : (variants[0]?.register ?? "polite"),
   );
   const [said, setSaid] = useState(false);
-  const variant = phrase.variants.find((item) => item.register === register) ?? phrase.variants[0];
+  if (phrase.locked || variants.length === 0) {
+    return (
+      <li className="sheet flex flex-wrap items-center justify-between gap-4 p-5 opacity-90">
+        <div>
+          <p className="text-sm text-ink-soft">{phrase.level ? `${phrase.level}, ` : ""}{phrase.situation}</p>
+          <p className="text-h3 font-semibold">{phrase.bn}</p>
+          <p className="mt-1 text-sm text-ink-soft">Unlock full casual, polite &amp; formal English versions with Pro.</p>
+        </div>
+        <button type="button" onClick={() => openUpgradeModal(phrase.bn || phrase.situation)} className="btn btn-marigold text-sm">
+          <LockedBadge compact /> Unlock
+        </button>
+      </li>
+    );
+  }
+  const variant = variants.find((item) => item.register === register) ?? variants[0];
+
 
   return (
     <li className="sheet p-5">

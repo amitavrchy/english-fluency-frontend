@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, BookOpenText, CalendarCheck, Ellipsis, MessageSquareQuote, PhoneCall } from "lucide-react";
+import { BookOpen, BookOpenText, CalendarCheck, Crown, Ellipsis, LogIn, LogOut, MessageSquareQuote, PhoneCall, Shield } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -8,6 +8,7 @@ import { PHONE_TABS, primaryNav, secondaryNav, siteConfig } from "@/config/site"
 import { currentStreak, dayKey, toBanglaDigits } from "@/lib/learner/logic";
 import { useLearner } from "@/lib/learner/store";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/providers/auth-provider";
 
 const icons: Record<string, typeof BookOpen> = {
   "/today": CalendarCheck,
@@ -46,6 +47,85 @@ function Streak() {
   );
 }
 
+function AccountSidebarCard() {
+  const { user, isPro, isAdmin, logout } = useAuth();
+  if (!user) {
+    return (
+      <div className="space-y-2 border-t border-mist pt-4">
+        <Link href="/pricing" className="btn btn-marigold w-full justify-center text-sm">
+          <Crown className="size-4" aria-hidden />
+          Pro · ৳100/mo
+        </Link>
+        <Link href="/login" className="flex items-center justify-center gap-2 rounded-control px-3 py-2 text-sm font-semibold hover:bg-mist/60">
+          <LogIn className="size-4" aria-hidden />
+          Log in / Sign up
+        </Link>
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-2 border-t border-mist pt-4">
+      <div className="flex items-center justify-between gap-2 px-1">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold">{user.name}</p>
+          <p className="truncate text-xs text-ink-soft">{user.email}</p>
+        </div>
+        {isPro ? (
+          <span className="shrink-0 rounded-full bg-marigold px-2 py-0.5 text-[0.7rem] font-bold text-on-marigold">PRO</span>
+        ) : (
+          <Link href="/pricing" className="shrink-0 rounded-full bg-mist px-2 py-0.5 text-[0.7rem] font-bold text-ink hover:bg-marigold">
+            FREE
+          </Link>
+        )}
+      </div>
+      {!isPro ? (
+        <Link href="/pricing" className="btn btn-marigold w-full justify-center text-xs">
+          <Crown className="size-3.5" aria-hidden />
+          Upgrade (৳100/mo)
+        </Link>
+      ) : null}
+      <div className="flex items-center gap-1">
+        {isAdmin ? (
+          <Link href="/admin" className="flex flex-1 items-center justify-center gap-1 rounded-control px-2 py-1.5 text-xs font-semibold hover:bg-mist/60">
+            <Shield className="size-3.5" aria-hidden />
+            Admin
+          </Link>
+        ) : null}
+        <button
+          type="button"
+          onClick={logout}
+          className="flex flex-1 items-center justify-center gap-1 rounded-control px-2 py-1.5 text-xs font-semibold text-ink-soft hover:bg-mist/60 hover:text-ink"
+        >
+          <LogOut className="size-3.5" aria-hidden />
+          Sign out
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function MobileAuthPill() {
+  const { user, isPro } = useAuth();
+  if (!user) {
+    return (
+      <Link href="/login" className="rounded-full bg-ink px-3 py-1 text-xs font-semibold text-paper">
+        Log in
+      </Link>
+    );
+  }
+  return (
+    <Link
+      href="/pricing"
+      className={cn(
+        "rounded-full px-2.5 py-1 text-xs font-bold",
+        isPro ? "bg-marigold text-on-marigold" : "bg-mist text-ink",
+      )}
+    >
+      {isPro ? "PRO" : "FREE"}
+    </Link>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   // The landing page and the admin panel have their own full-page layouts.
@@ -59,7 +139,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
 
       {/* Desktop rail */}
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-r border-mist px-6 py-7 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-mist px-6 py-7 lg:flex">
         <Wordmark />
         <nav aria-label="Main" className="flex flex-col gap-1">
           {primaryNav.map((item) => {
@@ -97,8 +177,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             );
           })}
         </nav>
-        <div className="mt-auto">
+        <div className="mt-auto space-y-3">
           <Streak />
+          <AccountSidebarCard />
         </div>
       </aside>
 
@@ -106,7 +187,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* Phone top bar */}
         <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-mist bg-paper/90 px-4 backdrop-blur lg:hidden">
           <Wordmark />
-          <Streak />
+          <div className="flex items-center gap-2">
+            <Streak />
+            <MobileAuthPill />
+          </div>
         </header>
 
         <main id="main" className={cn("mx-auto w-full max-w-3xl flex-1 px-4 pt-7 sm:px-6 lg:px-10 lg:pt-12", inCall ? "pb-10" : "pb-28 lg:pb-16")}>
