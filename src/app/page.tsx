@@ -59,7 +59,7 @@ const sayQueries = [
   { query: "not sure", script: "English" },
 ];
 
-/** Shown when content comes from the backend at request time and isn't loaded here. */
+/** Shown when the content can't be loaded (backend unreachable or a request failed). */
 const fallbackPreview: PreviewMission[] = [
   {
     id: "job-interview",
@@ -101,11 +101,44 @@ const toSayItem = (phrase: Phrase, query: string, script: string): SayDemoItem =
 });
 
 /**
- * Everything on the page comes from the real content, so it never overstates what is inside.
- * With backend content the page renders without counts or samples and still looks complete.
+ * Rebuild the page from the content source at most once an hour (ISR). The build prerenders `/`
+ * once; in production the next request after an hour gets the cached page while a fresh one
+ * renders in the background, so backend edits show up without a redeploy.
+ * Must be a literal for static analysis.
+ */
+export const revalidate = 3600;
+
+/** A slow or blackholed backend must not stall the build or a revalidation. */
+const LOAD_TIMEOUT_MS = 8000;
+
+/** The value of a settled promise, or `fallback` when it failed (e.g. a sample id missing on the backend). */
+const settled = <T,>(result: PromiseSettledResult<T>, fallback: T): T =>
+  result.status === "fulfilled" ? (result.value ?? fallback) : fallback;
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`Landing content took longer than ${ms} ms`)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+/**
+ * Everything on the page comes from the real content (bundled demo set or the backend, via
+ * `@/lib/api/endpoints`), so it never overstates what is inside. When the content can't be loaded
+ * the page renders without counts or samples and still looks complete.
  */
 async function loadLanding() {
-  if (!siteConfig.demoContent) return null;
+  try {
+    return await withTimeout(loadLandingContent(), LOAD_TIMEOUT_MS);
+  } catch (error) {
+    console.warn("[landing] content unavailable, rendering without samples:", error instanceof Error ? error.message : error);
+    return null;
+  }
+}
+
+async function loadLandingContent() {
+  // The core lists: if any of these fails the whole page falls back to the no-data rendering.
   const [words, stories, missions, calls, phrases, fixes, grammar, soundPairs, prompts, shadowing] = await Promise.all([
     listAllWords(),
     listStories(),
@@ -118,12 +151,17 @@ async function loadLanding() {
     listPrompts(),
     listShadowing(),
   ]);
-  const [story, call, sampleWords, ...sayResults] = await Promise.all([
+  // Optional samples: a missing story, call or word only drops the card that shows it.
+  const [storyResult, callResult, wordsResult, ...sayResultsSettled] = await Promise.allSettled([
     getStory("rumana-interview"),
     getRehearsal("hr-interview"),
     getWords(["w-responsible", "w-deadline"]),
     ...sayQueries.map(({ query }) => searchPhrases({ q: query })),
   ]);
+  const story = settled(storyResult, null);
+  const call = settled(callResult, null);
+  const sampleWords = settled(wordsResult, []);
+  const sayResults = sayResultsSettled.map((result) => settled(result, []));
 
   const say = sayQueries.flatMap(({ query, script }, i) => {
     const phrase = sayResults[i]?.[0];
