@@ -41,7 +41,8 @@ interface AdminUserRow {
   membershipExpiresAt: string | null;
   isProActive: boolean;
   createdAt: string;
-  paymentCount: number;
+  paymentCount?: number;
+  _count?: { paymentRequests?: number };
 }
 
 interface AdminSettingsData {
@@ -62,10 +63,18 @@ export function AdminPaymentsPanel({ adminKey }: { adminKey: string }) {
     setLoading(true);
     setError("");
     try {
-      const res = await adminRequest<AdminPaymentsResponse>(adminKey, "payments", {
+      const res = await adminRequest<AdminPaymentRow[] | AdminPaymentsResponse>(adminKey, "payments", {
         query: { status: filter },
       });
-      setData(res.data);
+      const metaCounts = (res.meta as { counts?: AdminPaymentsResponse["counts"] } | undefined)?.counts;
+      const items = Array.isArray(res.data) ? res.data : (res.data?.items ?? []);
+      const counts = metaCounts ?? (!Array.isArray(res.data) ? res.data?.counts : undefined) ?? {
+        PENDING: 0,
+        APPROVED: 0,
+        REJECTED: 0,
+        ALL: items.length,
+      };
+      setData({ items, counts });
     } catch (err) {
       setError(err instanceof AdminError ? err.message : "Could not load payments");
     } finally {
@@ -139,7 +148,7 @@ export function AdminPaymentsPanel({ adminKey }: { adminKey: string }) {
             )}
           >
             {tab.label}
-            {data ? ` (${data.counts[tab.key] ?? 0})` : ""}
+            {data ? ` (${data.counts?.[tab.key] ?? 0})` : ""}
           </button>
         ))}
       </div>
@@ -318,7 +327,7 @@ export function AdminUsersPanel({ adminKey }: { adminKey: string }) {
                   <td className="px-4 py-3 text-xs text-ink-soft">
                     {u.membershipExpiresAt ? new Date(u.membershipExpiresAt).toLocaleDateString("en-GB") : "—"}
                   </td>
-                  <td className="px-4 py-3 tabular-nums">{u.paymentCount}</td>
+                  <td className="px-4 py-3 tabular-nums">{u._count?.paymentRequests ?? u.paymentCount ?? 0}</td>
                   <td className="px-4 py-3 text-right">
                     {u.role !== "ADMIN" ? (
                       <div className="inline-flex gap-2">
