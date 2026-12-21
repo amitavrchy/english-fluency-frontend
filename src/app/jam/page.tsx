@@ -37,11 +37,13 @@ export default function JamPage() {
   const shadowing = useQuery({ queryKey: ["shadowing", level], queryFn: () => listShadowing({ level }) });
 
   const lines = useMemo<JamLine[]>(() => {
-    const fromPhrases = (phrases.data ?? []).map((phrase) => {
-      const variant = phrase.variants.find((item) => item.register === "polite") ?? phrase.variants[0];
-      return { id: phrase.id, en: variant.en, bn: phrase.bn };
+    const fromPhrases: JamLine[] = (phrases.data ?? []).flatMap((phrase) => {
+      const variants = phrase.variants ?? [];
+      if (phrase.locked || variants.length === 0) return [];
+      const variant = variants.find((item) => item.register === "polite") ?? variants[0];
+      return [{ id: phrase.id, en: variant.en, bn: phrase.bn }];
     });
-    const fromShadowing = (shadowing.data?.items ?? []).map((sentence) => ({
+    const fromShadowing: JamLine[] = (shadowing.data?.items ?? []).filter((sentence) => !sentence.locked).map((sentence) => ({
       id: sentence.id,
       en: sentence.text,
       bn: sentence.bnTranslation,

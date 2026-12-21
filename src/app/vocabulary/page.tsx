@@ -85,7 +85,7 @@ function MissionWords() {
   const today = dayKey();
   const date = state.mission.date;
   if (date <= today) return null;
-  const entries = mission.wordIds
+  const entries = (mission.wordIds ?? [])
     .map((id) => words.data.find((word) => word.id === id))
     .filter((word): word is NonNullable<typeof word> => !!word);
   const added = entries.filter((word) => state.saved[word.id]).length;
@@ -265,7 +265,7 @@ function TopicPacks() {
                   {item.level}, {item.theme}, {added}/{list.length} added
                 </p>
               </div>
-              <Link href={`/stories/${item.storyIds[0]}`} className="text-sm font-semibold underline underline-offset-2">
+              <Link href={item.storyIds?.[0] ? `/stories/${item.storyIds[0]}` : "/stories"} className="text-sm font-semibold underline underline-offset-2">
                 Read
               </Link>
               <button

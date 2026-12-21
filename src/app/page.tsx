@@ -82,7 +82,7 @@ const byId = <T extends { id: string }>(items: T[], ids: string[]) =>
 
 /** Today's plan from the real planner, with the first two steps ticked off as a preview. */
 function previewMission(mission: Mission): PreviewMission {
-  const done = mission.steps.slice(0, 2).map((step) => step.id);
+  const done = (mission.steps ?? []).slice(0, 2).map((step) => step.id);
   const plan = planForToday(mission, done, HERO_DAYS, 10, done);
   return {
     id: mission.id,
@@ -99,7 +99,7 @@ const toSayItem = (phrase: Phrase, query: string, script: string): SayDemoItem =
   script,
   bn: phrase.bn,
   situation: phrase.situation,
-  variants: phrase.variants,
+  variants: phrase.variants ?? [],
 });
 
 /**
@@ -171,10 +171,10 @@ async function loadLandingContent() {
   });
 
   // A story paragraph with two target words; the reader taps one.
-  const paragraph = story?.paragraphs.find((text) => parseParagraph(text).filter((seg) => seg.kind === "word").length >= 2);
+  const paragraph = (story?.paragraphs ?? []).find((text) => parseParagraph(text).filter((seg) => seg.kind === "word").length >= 2);
 
   // The first question in the call that comes with a full set of hints.
-  const callIndex = call ? call.lines.findIndex((line, i) => line.speaker === "them" && (call.lines[i + 1]?.hints?.length ?? 0) >= 3) : -1;
+  const callIndex = call && call.lines ? call.lines.findIndex((line, i) => line.speaker === "them" && (call.lines[i + 1]?.hints?.length ?? 0) >= 3) : -1;
 
   const contrasts = new Map<string, SoundPair>();
   for (const pair of soundPairs) if (!contrasts.has(pair.contrast)) contrasts.set(pair.contrast, pair);
@@ -578,7 +578,7 @@ export default async function LandingPage() {
                         <span className="block text-sm text-ink-soft">{mission.title}</span>
                       </span>
                       <span className="shrink-0 text-xs font-semibold text-ink-soft">
-                        {mission.steps.length} steps
+                        {mission.locked ? "Pro" : `${(mission.steps ?? []).length} steps`}
                       </span>
                     </Link>
                   </li>
@@ -886,7 +886,7 @@ function HeroSayCard({ phrase }: { phrase: SayDemoItem }) {
           বলতে চাই: “{phrase.bn}”
         </p>
         <p lang="en" className="mt-1 font-phrase text-[1.05rem] leading-snug">
-          {phrase.variants.find((v) => v.register === "polite")?.en ?? phrase.variants[0]?.en}
+          {(phrase.variants ?? []).find((v) => v.register === "polite")?.en ?? (phrase.variants ?? [])[0]?.en ?? ""}
         </p>
         <p className="mt-2 flex gap-1 text-[0.7rem] font-semibold">
           <span className="rounded-full bg-paper px-2 py-0.5 text-ink-soft">casual</span>
@@ -1101,7 +1101,7 @@ function RegistersVisual({ phrase }: { phrase: SayDemoItem }) {
     <div className="rounded-control bg-paper p-3">
       <p className="text-sm font-semibold">{phrase.bn}</p>
       <ul className="mt-2 space-y-1.5">
-        {phrase.variants.map((variant) => (
+        {(phrase.variants ?? []).map((variant) => (
           <li key={variant.register} className="flex items-baseline gap-2">
             <span
               className={cn(

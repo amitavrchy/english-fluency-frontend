@@ -5,6 +5,8 @@ import { Mic, Square } from "lucide-react";
 import { useState } from "react";
 import { ListenButton } from "@/components/listen-button";
 import { PageHeader } from "@/components/page-header";
+import { LockedBadge } from "@/components/pro-gate";
+import { useAuth } from "@/providers/auth-provider";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/query-state";
 import { LevelFilter, useLevel } from "@/features/level-filter";
 import { TimedPrompt } from "@/features/timed-prompt";
@@ -15,6 +17,7 @@ import { learner } from "@/lib/learner/store";
 import { cn } from "@/lib/utils";
 
 export default function SpeakingPage() {
+  const { openUpgradeModal } = useAuth();
   const [level] = useLevel();
   const prompts = useQuery({ queryKey: ["prompts", level], queryFn: () => listPrompts({ level }) });
   const shadowing = useQuery({ queryKey: ["shadowing", level], queryFn: () => listShadowing({ level }) });
@@ -46,7 +49,21 @@ export default function SpeakingPage() {
         {prompts.error ? <ErrorBlock error={prompts.error} /> : null}
         {prompts.data && prompts.data.items.length === 0 ? <EmptyBlock>No prompts at this level yet. Try another level.</EmptyBlock> : null}
         <div className="space-y-4">
-          {prompts.data?.items.map((prompt) => <TimedPrompt key={prompt.id} prompt={prompt} />)}
+          {prompts.data?.items.map((prompt) =>
+            prompt.locked ? (
+              <div key={prompt.id} className="sheet flex flex-wrap items-center justify-between gap-4 p-5 opacity-90">
+                <div>
+                  <p className="text-sm text-ink-soft">{prompt.level} · Timed speaking prompt</p>
+                  <p className="font-semibold">{prompt.prompt || "Pro Speaking Prompt"}</p>
+                </div>
+                <button type="button" onClick={() => openUpgradeModal("Speaking Prompt")} className="btn btn-marigold text-sm">
+                  <LockedBadge compact /> Unlock
+                </button>
+              </div>
+            ) : (
+              <TimedPrompt key={prompt.id} prompt={prompt} />
+            ),
+          )}
         </div>
       </section>
     </div>
@@ -54,8 +71,23 @@ export default function SpeakingPage() {
 }
 
 function ShadowRow({ sentence }: { sentence: ShadowingSentence }) {
+  const { openUpgradeModal } = useAuth();
   const recorder = useRecorder();
   const [slow, setSlow] = useState(false);
+  if (sentence.locked) {
+    return (
+      <li className="sheet flex flex-wrap items-center justify-between gap-4 p-5 opacity-90">
+        <div>
+          <p className="text-sm text-ink-soft">{sentence.level} · Shadowing practice</p>
+          <p className="font-semibold">Pro shadowing sentence locked</p>
+        </div>
+        <button type="button" onClick={() => openUpgradeModal("Shadowing Practice")} className="btn btn-marigold text-sm">
+          <LockedBadge compact /> Unlock
+        </button>
+      </li>
+    );
+  }
+  
   const recording = recorder.status === "recording";
 
   return (

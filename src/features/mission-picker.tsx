@@ -3,7 +3,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
+import { LockedBadge } from "@/components/pro-gate";
 import { ErrorBlock, LoadingBlock } from "@/components/query-state";
+import { useAuth } from "@/providers/auth-provider";
 import { listMissions } from "@/lib/api/endpoints";
 import type { MissionId } from "@/lib/api/types";
 import { addDays, dayKey } from "@/lib/learner/logic";
@@ -12,6 +14,7 @@ import { cn } from "@/lib/utils";
 
 export function MissionPicker({ initial }: { initial?: MissionId }) {
   const router = useRouter();
+  const { openUpgradeModal } = useAuth();
   const { mission: current } = useLearner();
   const missions = useQuery({ queryKey: ["missions"], queryFn: listMissions });
   const [picked, setPicked] = useState<MissionId | undefined>(initial ?? current?.id);
@@ -48,8 +51,8 @@ export function MissionPicker({ initial }: { initial?: MissionId }) {
                     type="radio"
                     name="mission"
                     value={mission.id}
-                    checked={selected}
-                    onChange={() => setPicked(mission.id)}
+                    checked={selected && !mission.locked}
+                    onChange={() => { if (mission.locked) { openUpgradeModal(mission.title); } else { setPicked(mission.id); } }}
                     className="mt-2 size-5 accent-[var(--ink)]"
                   />
                   <span className="min-w-0 flex-1">
@@ -57,7 +60,7 @@ export function MissionPicker({ initial }: { initial?: MissionId }) {
                     <span className="block font-semibold">{mission.title}</span>
                     <span className="block text-ink-soft">{mission.forWhom}</span>
                   </span>
-                  <span className="mt-1 shrink-0 text-sm text-ink-soft">{mission.steps.length} steps</span>
+                  {mission.locked ? <LockedBadge /> : <span className="mt-1 shrink-0 text-sm text-ink-soft">{(mission.steps ?? []).length} steps</span>}
                 </label>
                 {selected ? (
                   <div className="flex flex-wrap items-end gap-3 pb-5 pl-9">

@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { PhoneCall } from "lucide-react";
 import Link from "next/link";
 import { PageHeader } from "@/components/page-header";
+import { LockedBadge } from "@/components/pro-gate";
+import { useAuth } from "@/providers/auth-provider";
 import { ErrorBlock, LoadingBlock } from "@/components/query-state";
 import { LevelFilter, byLevel, levelCounts, useLevel } from "@/features/level-filter";
 import { listMissions, listRehearsals } from "@/lib/api/endpoints";
@@ -11,6 +13,7 @@ import { useLearner } from "@/lib/learner/store";
 
 export default function RehearsePage() {
   const state = useLearner();
+  const { openUpgradeModal } = useAuth();
   const [level] = useLevel();
   const rehearsals = useQuery({ queryKey: ["rehearsals"], queryFn: () => listRehearsals() });
   const leveled = (rehearsals.data ?? []).map((item) => ({ ...item, level: item.level ?? "B1" }));
@@ -38,14 +41,14 @@ export default function RehearsePage() {
           const missionTitle = missions.data?.find((mission) => mission.id === rehearsal.missionId)?.title;
           return (
             <li key={rehearsal.id}>
-              <Link href={`/rehearse/${rehearsal.id}`} className="-mx-3 flex items-center gap-4 rounded-control px-3 py-4 hover:bg-mist/40">
+              <Link href={rehearsal.locked ? "/pricing" : `/rehearse/${rehearsal.id}`} onClick={(e) => { if (rehearsal.locked) { e.preventDefault(); openUpgradeModal(rehearsal.title); } }} className="-mx-3 flex items-center gap-4 rounded-control px-3 py-4 hover:bg-mist/40">
                 <span className="grid size-12 shrink-0 place-items-center rounded-full bg-ink text-paper">
                   <PhoneCall className="size-5" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-h3">
-                    {rehearsal.partner.name}
-                    <span className="font-normal text-ink-soft">, {rehearsal.partner.role}</span>
+                    {rehearsal.partner?.name ?? rehearsal.title}
+                    <span className="font-normal text-ink-soft">{rehearsal.partner?.role ? `, ${rehearsal.partner.role}` : ""}</span>
                   </span>
                   <span className="block text-ink-soft">
                     {rehearsal.level}, {rehearsal.title} ({rehearsal.bnTitle}), about {rehearsal.minutes} min
@@ -56,7 +59,7 @@ export default function RehearsePage() {
                     </span>
                   ) : null}
                 </span>
-                <span className="shrink-0 text-sm text-ink-soft">{count === 0 ? "Not tried" : `Done ${count}×`}</span>
+                {rehearsal.locked ? <LockedBadge /> : <span className="shrink-0 text-sm text-ink-soft">{count === 0 ? "Not tried" : `Done ${count}×`}</span>}
               </Link>
             </li>
           );

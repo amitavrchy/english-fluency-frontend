@@ -1,6 +1,6 @@
 import { siteConfig } from "@/config/site";
 import { searchPhrases as searchPhraseList } from "@/lib/phrase-search";
-import { apiGet, apiGetPage } from "./client";
+import { apiGet, apiGetPage, apiPost } from "./client";
 import { demoGrammar, demoPrompts, demoShadowing, demoWords, grammarLessons } from "./demo/content";
 import { demoFixes } from "./demo/fixes";
 import { demoMissions } from "./demo/missions";
@@ -25,6 +25,11 @@ import type {
   Rehearsal,
   ShadowingSentence,
   SpeakingPrompt,
+  AuthMeResponse,
+  AuthResponse,
+  BillingPlansResponse,
+  MyPaymentsResponse,
+  PaymentRequestItem,
   Word,
 } from "./types";
 
@@ -124,3 +129,20 @@ export const getPlacementSet = () =>
 
 export const listSoundPairs = (params: { level?: CefrLevel } = {}) =>
   siteConfig.demoContent ? demo(byLevel(demoSoundPairs, params.level)) : apiGet<SoundPair[]>("/life/sound-pairs", params);
+
+// Auth & Billing endpoints
+
+export const authRegister = (payload: { name: string; email: string; password: string }) =>
+  apiPost<AuthResponse>("/auth/register", payload);
+
+export const authLogin = (payload: { email: string; password: string }) =>
+  apiPost<AuthResponse>("/auth/login", payload);
+
+export const authMe = () => apiGet<AuthMeResponse>("/auth/me");
+
+export const getBillingPlans = () => apiGet<BillingPlansResponse>("/billing/plans");
+
+export const submitBkashPayment = (payload: { transactionId: string; senderPhone?: string }) =>
+  apiPost<PaymentRequestItem>("/billing/bkash-submit", payload);
+
+export const getMyPayments = () => apiGet<MyPaymentsResponse>("/billing/my-payments");

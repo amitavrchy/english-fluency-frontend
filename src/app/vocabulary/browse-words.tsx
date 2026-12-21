@@ -5,7 +5,9 @@ import { Bookmark, BookmarkCheck, Search } from "lucide-react";
 import { useDeferredValue, useState } from "react";
 import Link from "next/link";
 import { ListenButton } from "@/components/listen-button";
+import { LockedBadge } from "@/components/pro-gate";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/query-state";
+import { useAuth } from "@/providers/auth-provider";
 import { LevelFilter, useLevel } from "@/features/level-filter";
 import { listWords } from "@/lib/api/endpoints";
 import type { Word } from "@/lib/api/types";
@@ -68,7 +70,24 @@ export function BrowseWords() {
 }
 
 function WordRow({ word, saved }: { word: Word; saved: boolean }) {
-  const meaning = word.meanings[0];
+  const { openUpgradeModal } = useAuth();
+  const meaning = (word.meanings ?? [])[0];
+  if (word.locked) {
+    return (
+      <li className="flex flex-wrap items-center justify-between gap-4 py-5 opacity-90">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h3 lang="en" className="text-h2">{word.lemma}</h3>
+            <span className="text-ink-soft">{word.partOfSpeech.toLowerCase()}, {word.level}</span>
+          </div>
+          <p className="mt-1 text-sm text-ink-soft">Unlock Bangla meaning, English definition, pronunciation &amp; examples with Pro.</p>
+        </div>
+        <button type="button" onClick={() => openUpgradeModal(word.lemma)} className="btn btn-marigold text-sm shrink-0">
+          <LockedBadge compact /> Unlock
+        </button>
+      </li>
+    );
+  }
   return (
     <li className="flex gap-4 py-5">
       <div className="min-w-0 flex-1">
