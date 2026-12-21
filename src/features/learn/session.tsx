@@ -66,7 +66,7 @@ export function LearnSession({ words }: { words: Word[] }) {
   if (total === 0) return <EmptySession />;
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto w-full lg:max-w-none">
       {/* Header: exit and a segment per card, coloured by how it went. */}
       <div className="mb-8 flex items-center gap-4">
         <Link href="/vocabulary" className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-mist/60" aria-label="End session">
@@ -139,7 +139,7 @@ function EmptySession() {
   const state = useLearner();
   const hasSaved = Object.keys(state.saved).length > 0;
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto w-full lg:max-w-none">
       <h1 className="matra text-h1">{hasSaved ? "You’re all caught up." : "Nothing to learn yet."}</h1>
       <p className="mt-3 max-w-[52ch] text-ink-soft">
         {hasSaved
