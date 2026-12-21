@@ -56,10 +56,12 @@ export function buildStoryQuiz(story: Story, words: Map<string, Word>): QuizQues
     const word = words.get(id)!;
     const others = ids.filter((other) => other !== id);
     if (index % 2 === 0) {
-      const answer = word.meanings[0]?.bnMeaning ?? "";
+      const answer = word.meanings?.[0]?.bnMeaning ?? "";
+      if (!answer) return;
       const distractors = shuffle(others, id + "m")
-        .slice(0, 3)
-        .map((other) => words.get(other)!.meanings[0]?.bnMeaning ?? "");
+        .map((other) => words.get(other)?.meanings?.[0]?.bnMeaning ?? "")
+        .filter((bn) => bn && bn !== answer)
+        .slice(0, 3);
       questions.push({ kind: "meaning", wordId: id, prompt: word.lemma, answer, options: shuffle([answer, ...distractors], id) });
     } else {
       const sentence = findSentence(story, id);

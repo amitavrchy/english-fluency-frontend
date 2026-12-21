@@ -51,7 +51,7 @@ export function StoryReader({ story, words }: { story: Story; words: Word[] }) {
       </header>
 
       <article className="max-w-[34rem] space-y-6 font-phrase text-[1.22rem] leading-[1.95]">
-        {story.paragraphs.map((paragraph, p) => (
+        {(story.paragraphs ?? []).map((paragraph, p) => (
           <p key={p}>
             {parseParagraph(paragraph).map((segment, i) =>
               segment.kind === "text" ? (
@@ -132,10 +132,14 @@ function WordSheet({ word, onClose }: { word: Word; onClose: () => void }) {
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-baseline gap-x-3">
               <span lang="en" className="text-phrase text-[1.9rem] leading-tight">{word.lemma}</span>
-              <span className="text-ink-soft">“{word.banglaPronunciation}”</span>
-              <StressDots stress={word.stress} />
+              {word.banglaPronunciation ? <span className="text-ink-soft">“{word.banglaPronunciation}”</span> : null}
+              {word.stress ? <StressDots stress={word.stress} /> : null}
             </p>
-            <p className="text-lg font-semibold">{word.meanings[0]?.bnMeaning}</p>
+            {word.meanings?.[0]?.bnMeaning ? (
+              <p className="text-lg font-semibold">{word.meanings[0].bnMeaning}</p>
+            ) : word.locked ? (
+              <p className="mt-1 text-sm text-ink-soft">Pro word — upgrade to Pro to unlock full meanings &amp; memory hooks.</p>
+            ) : null}
           </div>
           <ListenButton text={word.lemma} audioUrl={word.audioUrl} />
           <button ref={closeRef} type="button" onClick={onClose} className="grid size-10 place-items-center rounded-full hover:bg-mist/60" aria-label="Close">
@@ -148,15 +152,21 @@ function WordSheet({ word, onClose }: { word: Word; onClose: () => void }) {
           </p>
         ) : null}
         {word.bnHook ? <p className="mt-3 rounded-control bg-marigold-wash px-3 py-2 text-[0.95rem]">{word.bnHook}</p> : null}
-        <button
-          type="button"
-          onClick={() => learner.toggleSaved(word.id, word.lemma, word.meanings[0]?.bnMeaning ?? "", "story")}
-          aria-pressed={saved}
-          className={cn("btn mt-4 min-h-10", saved ? "bg-leaf-wash text-leaf" : "btn-quiet")}
-        >
-          {saved ? <BookmarkCheck className="size-4" aria-hidden /> : <Bookmark className="size-4" aria-hidden />}
-          {saved ? "In your words" : "Save to my words"}
-        </button>
+        {word.locked && !word.meanings?.length ? (
+          <Link href="/pricing" className="btn btn-marigold mt-4 min-h-10">
+            Unlock with Pro · ৳100/mo
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={() => learner.toggleSaved(word.id, word.lemma, word.meanings?.[0]?.bnMeaning ?? "", "story")}
+            aria-pressed={saved}
+            className={cn("btn mt-4 min-h-10", saved ? "bg-leaf-wash text-leaf" : "btn-quiet")}
+          >
+            {saved ? <BookmarkCheck className="size-4" aria-hidden /> : <Bookmark className="size-4" aria-hidden />}
+            {saved ? "In your words" : "Save to my words"}
+          </button>
+        )}
       </div>
     </div>
   );
@@ -190,7 +200,7 @@ function Quiz({ story, byId, minutes }: { story: Story; byId: Map<string, Word>;
                 <li key={i} className="flex items-baseline gap-2">
                   {right ? <Check className="size-4 shrink-0 text-leaf" aria-label="Right" /> : <X className="size-4 shrink-0 text-redpen" aria-label="Wrong" />}
                   <span lang="en" className="font-phrase font-semibold">{word?.lemma}</span>
-                  <span className="text-ink-soft">{word?.meanings[0]?.bnMeaning}</span>
+                  <span className="text-ink-soft">{word?.meanings?.[0]?.bnMeaning ?? ""}</span>
                 </li>
               );
             })}
@@ -202,7 +212,7 @@ function Quiz({ story, byId, minutes }: { story: Story; byId: Map<string, Word>;
               type="button"
               onClick={() =>
                 learner.saveMany(
-                  unsaved.map((id) => ({ id, lemma: byId.get(id)!.lemma, bn: byId.get(id)!.meanings[0]?.bnMeaning ?? "" })),
+                  unsaved.map((id) => ({ id, lemma: byId.get(id)!.lemma, bn: byId.get(id)?.meanings?.[0]?.bnMeaning ?? "" })),
                   "story",
                 )
               }

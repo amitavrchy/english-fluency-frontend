@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { ListenButton } from "@/components/listen-button";
+import { ProUnlockCard } from "@/components/pro-gate";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/query-state";
 import { getGrammarLesson, listGrammarTopics } from "@/lib/api/endpoints";
 import type { GrammarLesson } from "@/lib/api/types";
@@ -32,7 +33,11 @@ export default function GrammarLessonPage() {
       {lesson.data === null ? (
         <EmptyBlock action={<Link href="/grammar" className="btn btn-ink">See all lessons</Link>}>This lesson isn’t ready yet.</EmptyBlock>
       ) : null}
-      {lesson.data ? <Lesson key={lesson.data.slug} lesson={lesson.data} nextSlug={next?.slug} nextTitle={next?.title} /> : null}
+      {lesson.data && (lesson.data.locked || !Array.isArray(lesson.data.rules)) ? (
+        <ProUnlockCard title={lesson.data.title} />
+      ) : lesson.data ? (
+        <Lesson key={lesson.data.slug} lesson={lesson.data} nextSlug={next?.locked ? undefined : next?.slug} nextTitle={next?.title} />
+      ) : null}
     </div>
   );
 }
@@ -48,7 +53,7 @@ function Lesson({ lesson, nextSlug, nextTitle }: { lesson: GrammarLesson; nextSl
       <section aria-labelledby="rules" className="mt-8">
         <h2 id="rules" className="text-h2">The rule</h2>
         <ol className="mt-3 space-y-3">
-          {lesson.rules.map((rule, i) => (
+          {(lesson.rules ?? []).map((rule, i) => (
             <li key={i} className="grid grid-cols-[1.75rem_1fr] gap-2">
               <span className="grid size-7 place-items-center rounded-full bg-ink text-sm font-bold text-paper">{i + 1}</span>
               <div>
@@ -63,7 +68,7 @@ function Lesson({ lesson, nextSlug, nextTitle }: { lesson: GrammarLesson; nextSl
       <section aria-labelledby="examples" className="mt-8">
         <h2 id="examples" className="text-h2">Examples</h2>
         <ul className="mt-3 divide-y divide-mist border-y border-mist">
-          {lesson.examples.map((example, i) => (
+          {(lesson.examples ?? []).map((example, i) => (
             <li key={i} className="flex items-start gap-3 py-3">
               <div className="flex-1">
                 <p lang="en" className="font-phrase text-[1.1rem]">{example.en}</p>
@@ -78,7 +83,7 @@ function Lesson({ lesson, nextSlug, nextTitle }: { lesson: GrammarLesson; nextSl
       <section aria-labelledby="mistakes" className="mt-8">
         <h2 id="mistakes" className="text-h2">Mistakes Bangla speakers make</h2>
         <ul className="mt-3 space-y-3">
-          {lesson.mistakes.map((mistake, i) => (
+          {(lesson.mistakes ?? []).map((mistake, i) => (
             <li key={i} className="sheet p-4">
               <p lang="en" className="font-phrase text-ink-soft">
                 <span className="decoration-redpen decoration-[3px] [text-decoration-line:line-through]">{mistake.wrong}</span>
@@ -104,14 +109,15 @@ function Lesson({ lesson, nextSlug, nextTitle }: { lesson: GrammarLesson; nextSl
 function Quiz({ lesson }: { lesson: GrammarLesson }) {
   const [picked, setPicked] = useState<Record<number, string>>({});
   const answered = Object.keys(picked).length;
-  const score = lesson.quiz.filter((question, i) => picked[i] === question.answer).length;
-  const done = answered === lesson.quiz.length;
+  const quiz = lesson.quiz ?? [];
+  const score = quiz.filter((question, i) => picked[i] === question.answer).length;
+  const done = quiz.length > 0 && answered === quiz.length;
 
   return (
     <section aria-labelledby="check" className="mt-10 rounded-sheet bg-ink p-5 text-paper sm:p-6 dark:bg-sheet dark:text-ink">
       <h2 id="check" className="text-h2">Check yourself</h2>
       <ol className="mt-4 space-y-6">
-        {lesson.quiz.map((question, i) => {
+        {quiz.map((question, i) => {
           const choice = picked[i];
           return (
             <li key={i}>

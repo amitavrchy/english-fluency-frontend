@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { ProUnlockCard } from "@/components/pro-gate";
 import { EmptyBlock, ErrorBlock, LoadingBlock } from "@/components/query-state";
 import { getRehearsal } from "@/lib/api/endpoints";
 import { CallScreen } from "./call-screen";
@@ -11,6 +12,7 @@ import { CallScreen } from "./call-screen";
 export default function RehearsalPage() {
   const { id } = useParams<{ id: string }>();
   const rehearsal = useQuery({ queryKey: ["rehearsal", id], queryFn: () => getRehearsal(id) });
+  const isLocked = Boolean(rehearsal.data && (rehearsal.data.locked || !Array.isArray(rehearsal.data.lines)));
 
   return (
     <div>
@@ -25,7 +27,8 @@ export default function RehearsalPage() {
           This rehearsal isn’t available any more.
         </EmptyBlock>
       ) : null}
-      {rehearsal.data ? <CallScreen key={rehearsal.data.id} rehearsal={rehearsal.data} /> : null}
+      {isLocked ? <ProUnlockCard title={rehearsal.data?.title} /> : null}
+      {rehearsal.data && !isLocked ? <CallScreen key={rehearsal.data.id} rehearsal={rehearsal.data} /> : null}
     </div>
   );
 }

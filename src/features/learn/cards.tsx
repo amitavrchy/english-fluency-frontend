@@ -164,7 +164,7 @@ export function MeetCard({ word, onDone }: { word: CardWord; onDone: CardDone })
   return (
     <CardFrame label="New word: listen first">
       <p className="mt-4 text-[clamp(1.6rem,1.2rem+1.8vw,2.2rem)] font-bold leading-tight">{word.bn}</p>
-      {entry?.meanings[0]?.enDefinition ? <p lang="en" className="text-ink-soft">{entry.meanings[0].enDefinition}</p> : null}
+      {entry?.meanings?.[0]?.enDefinition ? <p lang="en" className="text-ink-soft">{entry.meanings[0].enDefinition}</p> : null}
 
       <div className="mt-6 flex items-center gap-4 rounded-sheet bg-paper p-4">
         <button
