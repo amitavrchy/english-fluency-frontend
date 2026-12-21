@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { readAuthToken, saveAuthToken } from "@/lib/api/client";
+import { ApiError, readAuthToken, saveAuthToken } from "@/lib/api/client";
 import { authLogin, authMe, authRegister } from "@/lib/api/endpoints";
 import type { AuthUser, PaymentRequestItem } from "@/lib/api/types";
 
@@ -46,11 +46,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const me = await authMe();
       setUser(me.user);
       setLatestPayment(me.latestPayment);
-    } catch {
-      saveAuthToken(null);
-      setToken("");
-      setUser(null);
-      setLatestPayment(null);
+    } catch (err) {
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+        saveAuthToken(null);
+        setToken("");
+        setUser(null);
+        setLatestPayment(null);
+      }
     } finally {
       setLoading(false);
     }

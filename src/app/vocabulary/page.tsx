@@ -118,7 +118,7 @@ function MissionWords() {
           type="button"
           onClick={() =>
             learner.saveMany(
-              entries.map((word) => ({ id: word.id, lemma: word.lemma, bn: word.meanings[0]?.bnMeaning ?? "" })),
+              entries.map((word) => ({ id: word.id, lemma: word.lemma, bn: word.meanings?.[0]?.bnMeaning ?? "" })),
               "mission",
               date,
             )
@@ -217,7 +217,7 @@ function LevelPacks() {
               disabled={row.next.length === 0}
               onClick={() =>
                 learner.saveMany(
-                  row.next.map((word) => ({ id: word.id, lemma: word.lemma, bn: word.meanings[0]?.bnMeaning ?? "" })),
+                  row.next.map((word) => ({ id: word.id, lemma: word.lemma, bn: word.meanings?.[0]?.bnMeaning ?? "" })),
                   "story",
                 )
               }
@@ -273,7 +273,7 @@ function TopicPacks() {
                 disabled={next.length === 0}
                 onClick={() =>
                   learner.saveMany(
-                    next.map((word) => ({ id: word.id, lemma: word.lemma, bn: word.meanings[0]?.bnMeaning ?? "" })),
+                    next.map((word) => ({ id: word.id, lemma: word.lemma, bn: word.meanings?.[0]?.bnMeaning ?? "" })),
                     "story",
                   )
                 }

@@ -91,6 +91,7 @@ export interface SpeakingPrompt {
 
 /** A full grammar lesson, explained against Bangla. */
 export interface GrammarLesson {
+  locked?: boolean;
   slug: string;
   title: string;
   bnTitle: string;
@@ -239,6 +240,8 @@ export interface Story {
   paragraphs: string[];
   /** Story-library series this story is a chapter of. */
   series?: { id: string; title: string; bnTitle: string; chapter: number };
+  /** Full unlocked target words referenced inside this unlocked story. */
+  storyWords?: Word[];
 }
 
 /** A series of chapter stories in the story library, read in order. */

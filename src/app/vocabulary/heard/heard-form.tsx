@@ -60,7 +60,7 @@ export function HeardForm() {
             event.preventDefault();
             if (!clean) return;
             if (match) {
-              if (!alreadySaved) learner.toggleSaved(match.id, match.lemma, match.meanings[0]?.bnMeaning ?? "", "heard");
+              if (!alreadySaved) learner.toggleSaved(match.id, match.lemma, match.meanings?.[0]?.bnMeaning ?? bn.trim(), "heard");
               setSavedId(match.id);
             } else {
               setSavedId(learner.saveHeard(clean, bn));
@@ -96,7 +96,7 @@ export function HeardForm() {
                     >
                       <span lang="en" className="font-semibold">{word.lemma}</span>
                       <span className="ml-2 text-sm text-ink-soft">
-                        {word.level}, {word.meanings[0]?.bnMeaning}
+                        {word.level}{word.meanings?.[0]?.bnMeaning ? `, ${word.meanings[0].bnMeaning}` : word.locked ? ", Pro" : ""}
                       </span>
                     </button>
                   </li>
@@ -109,8 +109,12 @@ export function HeardForm() {
             <div className="sheet flex items-start gap-3 p-4">
               <div className="flex-1">
                 <p className="font-semibold">Found it in the dictionary</p>
-                <p className="text-lg">{match.meanings[0]?.bnMeaning}</p>
-                {match.meanings[0]?.enDefinition ? <p lang="en" className="text-ink-soft">{match.meanings[0].enDefinition}</p> : null}
+                {match.meanings?.[0]?.bnMeaning ? (
+                  <p className="text-lg">{match.meanings[0].bnMeaning}</p>
+                ) : match.locked ? (
+                  <p className="text-sm text-ink-soft">Pro word — upgrade to Pro to see full meaning &amp; examples.</p>
+                ) : null}
+                {match.meanings?.[0]?.enDefinition ? <p lang="en" className="text-ink-soft">{match.meanings[0].enDefinition}</p> : null}
                 <p className="text-sm text-ink-soft">
                   {match.level}
                   {match.ipa ? `, ${match.ipa}` : ""}

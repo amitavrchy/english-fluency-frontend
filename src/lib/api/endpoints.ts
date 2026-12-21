@@ -1,6 +1,6 @@
 import { siteConfig } from "@/config/site";
 import { searchPhrases as searchPhraseList } from "@/lib/phrase-search";
-import { apiGet, apiGetPage, apiPost } from "./client";
+import { ApiError, apiGet, apiGetPage, apiPost } from "./client";
 import { demoGrammar, demoPrompts, demoShadowing, demoWords, grammarLessons } from "./demo/content";
 import { demoFixes } from "./demo/fixes";
 import { demoMissions } from "./demo/missions";
@@ -77,7 +77,14 @@ export const listGrammarTopics = (params: { level?: CefrLevel } = {}) =>
 
 /** A full grammar lesson; null when the topic has no lesson yet. */
 export const getGrammarLesson = async (slug: string) => {
-  if (!siteConfig.demoContent) return apiGet<GrammarLesson>(`/life/grammar-lessons/${slug}`);
+  if (!siteConfig.demoContent) {
+    try {
+      return await apiGet<GrammarLesson>(`/life/grammar-lessons/${slug}`);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) return null;
+      throw err;
+    }
+  }
   return grammarLessons.find((item) => item.slug === slug) ?? null;
 };
 
@@ -95,7 +102,14 @@ export const listRehearsals = (params: { level?: CefrLevel } = {}) =>
   siteConfig.demoContent ? demo(byLevel(demoRehearsals, params.level)) : apiGet<Rehearsal[]>("/life/rehearsals", params);
 
 export const getRehearsal = async (id: string) => {
-  if (!siteConfig.demoContent) return apiGet<Rehearsal>(`/life/rehearsals/${id}`);
+  if (!siteConfig.demoContent) {
+    try {
+      return await apiGet<Rehearsal>(`/life/rehearsals/${id}`);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) return null;
+      throw err;
+    }
+  }
   return demoRehearsals.find((rehearsal) => rehearsal.id === id) ?? null;
 };
 
@@ -120,7 +134,14 @@ export const listStorySeries = (params: { level?: CefrLevel } = {}) =>
   siteConfig.demoContent ? demo(byLevel(librarySeries, params.level)) : apiGet<StorySeries[]>("/life/story-series", params);
 
 export const getStory = async (id: string) => {
-  if (!siteConfig.demoContent) return apiGet<Story>(`/life/stories/${id}`);
+  if (!siteConfig.demoContent) {
+    try {
+      return await apiGet<Story>(`/life/stories/${id}`);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) return null;
+      throw err;
+    }
+  }
   return allStories.find((story) => story.id === id) ?? null;
 };
 

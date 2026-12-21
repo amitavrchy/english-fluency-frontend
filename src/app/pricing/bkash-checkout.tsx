@@ -32,7 +32,7 @@ export function BkashCheckout() {
 
   const bkash = plansQuery.data?.bkash;
   const priceBdt = bkash?.amountBdt ?? 100;
-  const bkashNumber = bkash?.number ?? "01XXXXXXXXX";
+  const bkashNumber = bkash?.number ?? "";
   const accountType = bkash?.accountType ?? "Personal";
 
   async function copyNumber() {
@@ -178,9 +178,11 @@ export function BkashCheckout() {
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-control bg-paper p-4 shadow-[inset_0_0_0_1.5px_var(--mist)]">
           <div>
             <p className="text-xs font-semibold text-ink-soft">bKash Number ({accountType})</p>
-            <p className="mt-0.5 font-mono text-xl font-bold tracking-wider">{bkashNumber}</p>
+            <p className="mt-0.5 font-mono text-xl font-bold tracking-wider">
+              {plansQuery.isPending ? "Loading…" : plansQuery.isError || !bkashNumber ? "Unavailable — reload" : bkashNumber}
+            </p>
           </div>
-          <button type="button" onClick={copyNumber} className="btn btn-quiet text-sm">
+          <button type="button" onClick={copyNumber} disabled={!bkashNumber} className="btn btn-quiet text-sm">
             {copied ? <Check className="size-4 text-leaf" aria-hidden /> : <Copy className="size-4" aria-hidden />}
             {copied ? "Copied!" : "Copy number"}
           </button>

@@ -47,7 +47,7 @@ export function LearnSession({ words }: { words: Word[] }) {
   const cardWord = (id: string): CardWord => {
     const saved: SavedWord | undefined = savedAtStart[id];
     const entry = byId.get(id);
-    return { id, lemma: saved?.lemma ?? entry?.lemma ?? id, bn: saved?.bn || entry?.meanings[0]?.bnMeaning || "", entry };
+    return { id, lemma: saved?.lemma ?? entry?.lemma ?? id, bn: saved?.bn || entry?.meanings?.[0]?.bnMeaning || "", entry };
   };
 
   const total = plan.cards.length;

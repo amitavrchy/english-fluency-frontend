@@ -1031,7 +1031,7 @@ function StoryVisual({
           <p className="text-sm text-ink-soft">
             {[word.stress, word.banglaPronunciation].filter(Boolean).join(" · ")}
           </p>
-          <p className="mt-2 font-semibold">{word.meanings[0]?.bnMeaning}</p>
+          <p className="mt-2 font-semibold">{word.meanings?.[0]?.bnMeaning ?? ""}</p>
           {word.chunks?.[0] ? (
             <p className="mt-2 rounded-md bg-paper px-2 py-1 text-sm">
               <span lang="en" className="font-phrase">
@@ -1133,7 +1133,7 @@ function ReviewVisual({ word }: { word: Word }) {
             {gap}
           </p>
         ) : null}
-        <p className="mt-1 text-sm text-ink-soft">{example?.bn ?? word.meanings[0]?.bnMeaning}</p>
+        <p className="mt-1 text-sm text-ink-soft">{example?.bn ?? word.meanings?.[0]?.bnMeaning ?? ""}</p>
         <div className="mt-3 grid grid-cols-4 gap-1 text-center text-[0.7rem] font-semibold">
           {["Again", "Hard", "Good", "Easy"].map((label) => (
             <span key={label} className={cn("rounded-md py-1", label === "Good" ? "bg-leaf text-paper" : "bg-paper text-ink-soft")}>
