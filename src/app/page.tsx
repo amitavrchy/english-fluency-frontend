@@ -24,7 +24,6 @@ import type { ReactNode } from "react";
 import { plans } from "@/config/plans";
 import { siteConfig } from "@/config/site";
 import {
-  getRehearsal,
   getStory,
   getWords,
   listAllWords,
@@ -38,11 +37,13 @@ import {
   listStories,
   searchPhrases,
 } from "@/lib/api/endpoints";
-import type { BanglishFix, Mission, Phrase, SoundPair, Word } from "@/lib/api/types";
+import type { BanglishFix, CefrLevel, Mission, Phrase, SoundPair, Word } from "@/lib/api/types";
 import { planForToday, toBanglaDigits } from "@/lib/learner/logic";
 import { cn } from "@/lib/utils";
 import { parseParagraph, type Segment } from "@/lib/vocab/story";
 import { ContinueLink } from "./landing-continue";
+import { MissionsPager, type LandingMission } from "./landing-missions";
+import { LandingNav } from "./landing-nav";
 import { MissionPreview, SayItDemo, type PreviewMission, type SayDemoItem } from "./landing-interactive";
 
 export const metadata: Metadata = {
@@ -76,6 +77,80 @@ const fallbackPreview: PreviewMission[] = [
     ],
   },
 ];
+
+// ---------------------------------------------------------------------------
+// Hardest-first selection. The landing page showcases the most advanced content
+// (C2 > C1 > B2 > B1 > A2 > A1). Cards that display content fields (meanings,
+// paragraphs, lines, variants…) only use unlocked items, so nothing renders blank.
+// ---------------------------------------------------------------------------
+
+const LEVEL_RANK: Record<CefrLevel, number> = { A1: 1, A2: 2, B1: 3, B2: 4, C1: 5, C2: 6 };
+const levelRank = (level?: string | null) => (level && level in LEVEL_RANK ? LEVEL_RANK[level as CefrLevel] : 0);
+const RANK_LEVEL: CefrLevel[] = ["A1", "A1", "A2", "B1", "B2", "C1", "C2"];
+
+const isUnlocked = (item: { locked?: boolean }) => !item.locked;
+
+/** Stable sort, hardest level first. */
+function hardestFirst<T extends { level?: string | null }>(items: T[]): T[] {
+  return items
+    .map((item, index) => ({ item, index }))
+    .sort((a, b) => levelRank(b.item.level) - levelRank(a.item.level) || a.index - b.index)
+    .map(({ item }) => item);
+}
+
+const hasText = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0;
+
+/**
+ * Missions have no level of their own. Estimate one from the levels of the stories, practice
+ * calls and phrases tied to the mission (advanced missions are mostly C1/C2 content). Missions
+ * with no linked content (Pro missions hide their steps) are ranked by topic keywords.
+ */
+const ADVANCED_TOPIC =
+  /ielts|band|thesis|phd|conference|investor|pitch|negotiat|appraisal|promotion|system design|scope|incident|all-hands|salary|raise|performance|tech lead|supervisor|scholarship|panel|lead|media|legal|lawyer|embassy|academic/i;
+const EVERYDAY_TOPIC =
+  /luggage|hotel|pharmacy|gym|laptop|phone|friends|neighbou?r|shopping|restaurant|dining|rent|bank|doctor|airport|travel/i;
+
+function missionLevel(
+  mission: Mission,
+  stories: { missionId?: string; level: CefrLevel }[],
+  calls: { missionId: Mission["id"]; level?: CefrLevel }[],
+  phrases: Phrase[],
+): { level: CefrLevel; score: number } {
+  const own = (mission as Mission & { level?: CefrLevel }).level;
+  if (own) return { level: own, score: levelRank(own) };
+  const ranks = [
+    ...stories.filter((story) => story.missionId === mission.id).map((story) => levelRank(story.level)),
+    ...calls.filter((call) => call.missionId === mission.id).map((call) => levelRank(call.level)),
+    ...phrases.filter((phrase) => phrase.missionIds?.includes(mission.id)).map((phrase) => levelRank(phrase.level)),
+  ].filter((value) => value > 0);
+  if (ranks.length) {
+    const score = ranks.reduce((sum, value) => sum + value, 0) / ranks.length;
+    return { level: RANK_LEVEL[Math.min(6, Math.max(1, Math.round(score)))], score };
+  }
+  const text = mission.title + " " + (mission.forWhom ?? "");
+  if (ADVANCED_TOPIC.test(text)) return { level: "C1", score: 5 };
+  if (EVERYDAY_TOPIC.test(text)) return { level: "B1", score: 3 };
+  return { level: "B2", score: 4 };
+}
+
+function rankMissions(
+  missions: Mission[],
+  stories: { missionId?: string; level: CefrLevel }[],
+  calls: { missionId: Mission["id"]; level?: CefrLevel }[],
+  phrases: Phrase[],
+): LandingMission[] {
+  return missions
+    .map((mission, index) => ({ mission, index, ...missionLevel(mission, stories, calls, phrases) }))
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .map(({ mission, level }) => ({
+      id: mission.id,
+      title: mission.title,
+      bnTitle: mission.bnTitle,
+      locked: !!mission.locked,
+      steps: (mission.steps ?? []).length,
+      level,
+    }));
+}
 
 const byId = <T extends { id: string }>(items: T[], ids: string[]) =>
   ids.map((id) => items.find((item) => item.id === id)).filter((item): item is T => !!item);
@@ -153,15 +228,35 @@ async function loadLandingContent() {
     listPrompts(),
     listShadowing(),
   ]);
+  // Hardest unlocked stories first; the detail (with storyWords) is loaded for the best candidates.
+  const storyCandidates = hardestFirst(
+    stories.filter((item) => isUnlocked(item) && (item.paragraphs?.length ?? 0) > 0),
+  ).slice(0, 3);
+  const hardestFixes = hardestFirst(fixes.filter((fix) => isUnlocked(fix) && hasText(fix.wrong) && hasText(fix.right)));
+  const hardestWords = hardestFirst(
+    words.filter((item) => isUnlocked(item) && (item.meanings?.length ?? 0) > 0 && hasText(item.meanings?.[0]?.bnMeaning)),
+  );
+  const sessionWord =
+    hardestWords.find((item) => (item.examples?.length ?? 0) > 0 && hasText(item.examples?.[0]?.en)) ?? hardestWords[0] ?? null;
+  const hardestPhrase =
+    hardestFirst(
+      phrases.filter((phrase) => isUnlocked(phrase) && (phrase.variants?.length ?? 0) > 0 && hasText(phrase.bn)),
+    )[0] ?? null;
+  const hardestCall = hardestFirst(calls.filter((item) => isUnlocked(item) && (item.lines?.length ?? 0) > 1))[0] ?? null;
+
   // Optional samples: a missing story, call or word only drops the card that shows it.
-  const [storyResult, callResult, wordsResult, ...sayResultsSettled] = await Promise.allSettled([
-    getStory("rumana-interview"),
-    getRehearsal("hr-interview"),
+  const [storyResults, wordsResult, ...sayResultsSettled] = await Promise.allSettled([
+    Promise.all(storyCandidates.map((item) => getStory(item.id).catch(() => null))),
     getWords(["w-responsible", "w-deadline"]),
     ...sayQueries.map(({ query }) => searchPhrases({ q: query })),
   ]);
-  const story = settled(storyResult, null);
-  const call = settled(callResult, null);
+  const storyDetails = settled(storyResults, [] as (Awaited<ReturnType<typeof getStory>> | null)[]);
+  // Prefer a hardest story with a paragraph of two target words, else any hardest story detail.
+  const detailed = storyDetails.filter((item): item is NonNullable<typeof item> => !!item && !item.locked);
+  const wordCount = (text: string) => parseParagraph(text).filter((seg) => seg.kind === "word").length;
+  const story =
+    detailed.find((item) => (item.paragraphs ?? []).some((text) => wordCount(text) >= 2)) ?? detailed[0] ?? null;
+  const call = hardestCall;
   const sampleWords = settled(wordsResult, []);
   const sayResults = sayResultsSettled.map((result) => settled(result, []));
 
@@ -171,13 +266,32 @@ async function loadLandingContent() {
   });
 
   // A story paragraph with two target words; the reader taps one.
-  const paragraph = (story?.paragraphs ?? []).find((text) => parseParagraph(text).filter((seg) => seg.kind === "word").length >= 2);
+  const paragraphs = story?.paragraphs ?? [];
+  const paragraph =
+    paragraphs.find((text) => wordCount(text) >= 2) ?? paragraphs.find((text) => wordCount(text) >= 1) ?? paragraphs[0];
+
+  // The tapped word: the hardest word in that paragraph that has a Bangla meaning.
+  const paragraphWordIds = paragraph
+    ? parseParagraph(paragraph).flatMap((seg) => (seg.kind === "word" ? [seg.wordId] : []))
+    : [];
+  const paragraphWords = hardestFirst(
+    (story?.storyWords ?? words).filter(
+      (item) => paragraphWordIds.includes(item.id) && isUnlocked(item) && (item.meanings?.length ?? 0) > 0,
+    ),
+  );
+  const storyWord = paragraphWords[0] ?? null;
 
   // The first question in the call that comes with a full set of hints.
-  const callIndex = call && call.lines ? call.lines.findIndex((line, i) => line.speaker === "them" && (call.lines[i + 1]?.hints?.length ?? 0) >= 3) : -1;
+  let callIndex = call && call.lines ? call.lines.findIndex((line, i) => line.speaker === "them" && (call.lines[i + 1]?.hints?.length ?? 0) >= 3) : -1;
+  // Fall back to any exchange where the partner speaks and the learner answers.
+  if (call && callIndex < 0 && call.lines) {
+    callIndex = call.lines.findIndex((line, i) => line.speaker === "them" && !!call.lines[i + 1] && hasText(line.en));
+  }
 
   const contrasts = new Map<string, SoundPair>();
-  for (const pair of soundPairs) if (!contrasts.has(pair.contrast)) contrasts.set(pair.contrast, pair);
+  for (const pair of hardestFirst(soundPairs.filter((item) => isUnlocked(item) && hasText(item.a) && hasText(item.b)))) {
+    if (!contrasts.has(pair.contrast)) contrasts.set(pair.contrast, pair);
+  }
 
   const word = (id: string) => sampleWords.find((item) => item.id === id) ?? null;
 
@@ -192,12 +306,18 @@ async function loadLandingContent() {
       grammar: grammar.items.length,
       sounds: soundPairs.length,
     },
-    missions,
+    missions: rankMissions(missions, stories, calls, phrases),
     preview: missions.slice(0, 6).map(previewMission),
     say,
     fixes: byId(fixes, ["f-myself", "f-needful", "f-having"]),
-    story: story && paragraph ? { title: story.title, bnTitle: story.bnTitle, segments: parseParagraph(paragraph) } : null,
-    storyWord: word("w-responsible"),
+    insideFixes: hardestFixes.slice(0, 3),
+    insidePhrase: hardestPhrase ? toSayItem(hardestPhrase, hardestPhrase.bn, "বাংলা") : null,
+    sessionWord,
+    story:
+      story && paragraph
+        ? { title: story.title, bnTitle: story.bnTitle, level: story.level, segments: parseParagraph(paragraph) }
+        : null,
+    storyWord,
     reviewWord: word("w-deadline"),
     sounds: [...contrasts.values()].slice(0, 5),
     soundTip: contrasts.get("p / f") ?? null,
@@ -205,12 +325,72 @@ async function loadLandingContent() {
       call && callIndex >= 0
         ? { partner: call.partner, question: call.lines[callIndex], answer: call.lines[callIndex + 1] }
         : null,
-    prompt: prompts.items.find((item) => item.speakSeconds >= 45) ?? prompts.items[0] ?? null,
+    prompt:
+      hardestFirst(prompts.items.filter((item) => isUnlocked(item) && hasText(item.prompt))).find(
+        (item) => item.speakSeconds >= 45,
+      ) ??
+      hardestFirst(prompts.items.filter((item) => isUnlocked(item) && hasText(item.prompt)))[0] ??
+      null,
+    planHighlights: [
+      sessionWord
+        ? { kind: "Word", level: sessionWord.level, title: sessionWord.lemma, detail: sessionWord.meanings?.[0]?.bnMeaning ?? "" }
+        : null,
+      story ? { kind: "Story", level: story.level, title: story.title, detail: story.bnTitle } : null,
+      hardestPhrase ? { kind: "Phrase", level: hardestPhrase.level ?? "", title: hardestPhrase.variants?.[0]?.en ?? hardestPhrase.bn, detail: hardestPhrase.bn } : null,
+      hardestFixes[0] ? { kind: "Red pen", level: hardestFixes[0].level ?? "", title: hardestFixes[0].right, detail: hardestFixes[0].wrong } : null,
+      hardestCall ? { kind: "Practice call", level: hardestCall.level ?? "", title: hardestCall.title, detail: hardestCall.bnTitle } : null,
+    ].filter((item): item is PlanHighlight => !!item && hasText(item.title)),
+    grammarHighlight: hardestFirst(grammar.items.filter((item) => isUnlocked(item) && hasText(item.title)))[0] ?? null,
     shadow: shadowing.items[0] ?? null,
   };
 }
 
 type Landing = NonNullable<Awaited<ReturnType<typeof loadLanding>>>;
+
+interface PlanHighlight {
+  kind: string;
+  level: string;
+  title: string;
+  detail: string;
+}
+
+function LevelBadge({ level }: { level?: string | null }) {
+  if (!level) return null;
+  const advanced = level === "C1" || level === "C2";
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 rounded-full px-1.5 py-0.5 text-[0.68rem] font-bold leading-none",
+        advanced ? "bg-marigold-wash text-ink" : "bg-paper text-ink-soft shadow-[inset_0_0_0_1px_var(--mist)]",
+      )}
+    >
+      {level}
+    </span>
+  );
+}
+
+/** Hardest C2/C1 samples, shown under the plan cards. */
+function PlanHighlights({ items }: { items: PlanHighlight[] }) {
+  return (
+    <div className="landing-reveal mx-auto mt-10 max-w-4xl">
+      <p className="text-center text-sm font-semibold text-ink-soft">Advanced C1/C2 and IELTS 8+ content inside</p>
+      <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((item) => (
+          <li key={item.kind} className="sheet flex flex-col gap-1.5 p-4">
+            <p className="flex items-center justify-between gap-2 text-xs font-semibold text-ink-soft">
+              {item.kind}
+              <LevelBadge level={item.level} />
+            </p>
+            <p lang="en" className="font-phrase font-semibold leading-snug">
+              {item.title}
+            </p>
+            {item.detail && item.detail !== item.title ? <p className="text-sm text-ink-soft">{item.detail}</p> : null}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 const round = (value: number) => (value >= 1000 ? `${Math.floor(value / 100) * 100}+` : `${value}`);
 
@@ -457,7 +637,7 @@ export default async function LandingPage() {
                 text="English that sounds right in Bangla but confuses everyone else, corrected and explained in Bangla. Then test yourself."
                 cta="See the fixes"
               >
-                {data?.fixes.length ? <FixesVisual fixes={data.fixes} /> : null}
+                {data?.insideFixes.length ? <FixesVisual fixes={data.insideFixes} /> : null}
               </BentoCard>
 
               <BentoCard
@@ -470,7 +650,7 @@ export default async function LandingPage() {
                 text="One thing you want to say, three ways to say it."
                 cta="Find a phrase"
               >
-                {heroPhrase ? <RegistersVisual phrase={heroPhrase} /> : null}
+                {data?.insidePhrase ? <RegistersVisual phrase={data.insidePhrase} /> : null}
               </BentoCard>
 
               <BentoCard
@@ -482,7 +662,7 @@ export default async function LandingPage() {
                 text="Hear a word before you see it, then choose, fill the gap and recall it. Spaced repetition (SM-2) times each review, and mission words are spaced to be solid the day before your date."
                 cta="Learn today’s words"
               >
-                {data?.reviewWord ? <ReviewVisual word={data.reviewWord} /> : null}
+                {data?.sessionWord ? <ReviewVisual word={data.sessionWord} /> : null}
               </BentoCard>
 
               <BentoCard
@@ -566,24 +746,9 @@ export default async function LandingPage() {
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
                 </Link>
               </div>
-              <ul className="landing-reveal mt-10 grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2 lg:grid-cols-4">
-                {data.missions.map((mission) => (
-                  <li key={mission.id}>
-                    <Link
-                      href="/missions"
-                      className="group flex h-full items-center justify-between gap-3 rounded-control bg-sheet px-4 py-3 shadow-[inset_0_0_0_1px_var(--mist)] transition-shadow hover:shadow-[inset_0_0_0_1.5px_var(--ink-soft)]"
-                    >
-                      <span className="min-w-0">
-                        <span className="block font-semibold leading-snug">{mission.bnTitle}</span>
-                        <span className="block text-sm text-ink-soft">{mission.title}</span>
-                      </span>
-                      <span className="shrink-0 text-xs font-semibold text-ink-soft">
-                        {mission.locked ? "Pro" : `${(mission.steps ?? []).length} steps`}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <div className="landing-reveal">
+                <MissionsPager missions={data.missions} />
+              </div>
             </div>
           </section>
         ) : null}
@@ -673,7 +838,12 @@ export default async function LandingPage() {
                 Every mission, story, word, phrase, practice call and lesson is free, with no ads. If you want an AI coach to review your practice interviews, Pro adds that. It is the only part of {siteConfig.name} that uses AI.
               </p>
             </div>
-            <ul className="mt-12 grid gap-4 md:grid-cols-3">
+            <ul
+              className={cn(
+                "mt-12 grid gap-4",
+                plans.length === 2 ? "mx-auto max-w-4xl md:grid-cols-2" : "md:grid-cols-3",
+              )}
+            >
               {plans.map((plan) => {
                 const featured = plan.id === "pro";
                 return (
@@ -719,6 +889,7 @@ export default async function LandingPage() {
                 );
               })}
             </ul>
+            {data?.planHighlights.length ? <PlanHighlights items={data.planHighlights} /> : null}
           </div>
         </section>
 
@@ -780,13 +951,7 @@ function SiteHeader({ showMissions }: { showMissions: boolean }) {
     <header className="sticky top-0 z-40 border-b border-mist/70 bg-paper/75 backdrop-blur-md supports-[backdrop-filter]:bg-paper/65">
       <div className="mx-auto flex h-16 w-full lg:w-[80%] lg:max-w-none items-center justify-between gap-4 px-4 sm:px-6">
         <Wordmark />
-        <nav aria-label="Page" className="hidden items-center gap-1 text-sm font-semibold text-ink-soft md:flex">
-          {links.map((link) => (
-            <a key={link.href} href={link.href} className="rounded-full px-3 py-1.5 transition-colors hover:bg-mist/60 hover:text-ink">
-              {link.label}
-            </a>
-          ))}
-        </nav>
+        <LandingNav links={links} />
         <ContinueLink fallbackHref="/missions" fallbackLabel="Start free" />
       </div>
     </header>
@@ -997,14 +1162,17 @@ function StoryVisual({
   story,
   word,
 }: {
-  story: { title: string; bnTitle: string; segments: Segment[] };
+  story: { title: string; bnTitle: string; level?: string; segments: Segment[] };
   word: Word | null;
 }) {
   const tapped = word?.lemma.toLowerCase();
   return (
     <div className="grid gap-4 sm:grid-cols-[1fr_15rem] sm:items-start">
       <div className="rounded-control bg-paper p-4">
-        <p className="text-sm font-semibold text-ink-soft">{story.bnTitle}</p>
+        <p className="flex items-center gap-2 text-sm font-semibold text-ink-soft">
+          {story.bnTitle}
+          {story.level ? <LevelBadge level={story.level} /> : null}
+        </p>
         <p className="mt-2 font-phrase text-[1.05rem] leading-[1.9]">
           {story.segments.map((segment, i) =>
             segment.kind === "word" ? (
@@ -1127,7 +1295,10 @@ function ReviewVisual({ word }: { word: Word }) {
   return (
     <div className="deck">
       <div className="rounded-sheet bg-sheet p-4 shadow-[inset_0_0_0_1px_var(--mist)]">
-        <p className="text-xs font-semibold text-ink-soft">Fill the gap</p>
+        <p className="flex items-center justify-between gap-2 text-xs font-semibold text-ink-soft">
+          Fill the gap
+          <LevelBadge level={word.level} />
+        </p>
         {gap ? (
           <p lang="en" className="mt-1 font-phrase text-[1.02rem] leading-snug">
             {gap}

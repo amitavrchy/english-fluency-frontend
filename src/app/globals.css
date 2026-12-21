@@ -476,3 +476,17 @@
 .tone-indicator { transition: transform 350ms cubic-bezier(.2,.8,.2,1); }
 
 .mission-indicator { transition: transform 350ms cubic-bezier(.2,.8,.2,1), width 350ms ease, height 350ms ease; }
+
+/* Landing nav: the section a header link jumps to plays a short entrance highlight. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing-nav-root) { scroll-behavior: smooth; }
+  .nav-arrive > div { animation: nav-arrive 900ms cubic-bezier(.2,.75,.2,1) both; }
+  @keyframes nav-arrive {
+    0% { opacity: .35; transform: translateY(18px) scale(.985); }
+    100% { opacity: 1; transform: none; }
+  }
+  .missions-page-next { animation: missions-next 320ms cubic-bezier(.2,.75,.2,1) both; }
+  .missions-page-prev { animation: missions-prev 320ms cubic-bezier(.2,.75,.2,1) both; }
+  @keyframes missions-next { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+  @keyframes missions-prev { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+}

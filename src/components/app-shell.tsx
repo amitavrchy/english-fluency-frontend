@@ -151,7 +151,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-3 rounded-control px-3 py-2.5 font-semibold motion-safe:transition-all motion-safe:duration-200",
+                  "flex items-center gap-3 rounded-control px-3 py-2.5 font-semibold motion-safe:transition-all motion-safe:duration-200 motion-safe:active:scale-[0.97]",
                   active ? "bg-ink text-paper" : "hover:bg-mist/60",
                 )}
               >
@@ -170,7 +170,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={cn("rounded-md px-3 py-1.5", active ? "font-semibold text-ink" : "text-ink-soft hover:text-ink")}
+                className={cn("rounded-md px-3 py-1.5 motion-safe:transition-all motion-safe:duration-200 motion-safe:active:scale-[0.97]", active ? "font-semibold text-ink" : "text-ink-soft hover:text-ink")}
               >
                 {item.label}
               </Link>
@@ -212,11 +212,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex flex-col items-center gap-0.5 pb-2 pt-2.5 text-[0.72rem] font-semibold",
+                    "flex flex-col items-center gap-0.5 pb-2 pt-2.5 text-[0.72rem] font-semibold motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-95",
                     active ? "text-ink" : "text-ink-soft",
                   )}
                 >
-                  <span className={cn("grid h-7 w-12 place-items-center rounded-full", active && "bg-marigold text-on-marigold")}>
+                  <span className={cn("grid h-7 w-12 place-items-center rounded-full motion-safe:transition-[background-color,color,transform] motion-safe:duration-300", active && "bg-marigold text-on-marigold motion-safe:scale-105")}>
                     <Icon className="size-[1.15rem]" aria-hidden />
                   </span>
                   {item.label}
