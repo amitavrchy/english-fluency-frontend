@@ -151,7 +151,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-3 rounded-control px-3 py-2.5 font-semibold",
+                  "flex items-center gap-3 rounded-control px-3 py-2.5 font-semibold motion-safe:transition-all motion-safe:duration-200",
                   active ? "bg-ink text-paper" : "hover:bg-mist/60",
                 )}
               >
@@ -183,7 +183,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <div className="flex min-h-dvh flex-col">
+      <div className="flex min-h-dvh min-w-0 flex-col">
         {/* Phone top bar */}
         <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-mist bg-paper/90 px-4 backdrop-blur lg:hidden">
           <Wordmark />
@@ -193,7 +193,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main id="main" className={cn("mx-auto w-full max-w-3xl flex-1 px-4 pt-7 sm:px-6 lg:px-10 lg:pt-12", inCall ? "pb-10" : "pb-28 lg:pb-16")}>
+        <main key={pathname} id="main" className={cn("app-enter mx-auto w-full max-w-3xl lg:w-[min(80vw,100%)] lg:max-w-full flex-1 px-4 pt-7 sm:px-6 lg:px-6 lg:pt-12", inCall ? "pb-10" : "pb-28 lg:pb-16")}>
           {children}
         </main>
 

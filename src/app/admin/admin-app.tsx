@@ -597,7 +597,7 @@ function Editor({
   const idLocked = !creating && resource.idField !== "";
 
   return (
-    <section aria-labelledby="editor-title" className="max-w-3xl">
+    <section aria-labelledby="editor-title" className="w-full">
       {!resource.singleton ? (
         <button type="button" onClick={onBack} className="mb-4 inline-flex items-center gap-2 font-semibold text-ink-soft hover:text-ink">
           <ArrowLeft className="size-4" aria-hidden />
